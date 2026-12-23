@@ -1,0 +1,70 @@
+# -----------------------------------------------------------------------------
+# LBAW Docker build exclusions
+#
+# Lists the files that "docker build" does not send to the build.
+# Files listed here are not copied into the image by "COPY . .".
+# This keeps the image small and keeps local files out of it.
+# -----------------------------------------------------------------------------
+
+# Ignore Git
+.git
+.gitignore
+
+# Node/NPM artifacts
+node_modules
+npm-debug.log
+yarn-error.log
+
+# Composer dependencies (installed in container)
+vendor
+
+# Laravel runtime artifacts
+# Sessions, compiled views, cache and logs are generated on your machine.
+# Configuration caches in bootstrap/cache are built from your local .env.
+# None of these files belong in the image.
+#
+# The folders are kept, because Laravel expects them to exist.
+# Each one has a .gitignore, which the "!" rule keeps, so the image has
+# the same folder structure that Git stores.
+storage/framework/**
+!storage/framework/**/.gitignore
+storage/logs/*
+bootstrap/cache/*.php
+public/storage
+
+# Environment files (exclude all but .env.production)
+.env
+.env.local
+.env.testing
+.env.example
+.env.production.example
+.env.*.backup
+!.env.production
+
+# Docker-related
+docker-compose*.yml
+docker-compose*.yaml
+.dockerignore
+Dockerfile
+upload_image.sh
+
+# IDE/editor and OS temporary files
+.vscode
+.idea
+*.bak
+*.tmp
+*.swp
+*.swo
+*~
+
+# OS noise
+.DS_Store
+Thumbs.db
+
+# Tests & test caches
+/tests
+.phpunit.result.cache
+.phpunit.cache
+
+# Misc logs
+*.log

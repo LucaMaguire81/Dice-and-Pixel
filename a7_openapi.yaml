@@ -1,0 +1,3305 @@
+openapi: 3.0.0
+
+info:
+  version: '1.0'
+  title: 'LBAW Dice & Pixel Web API'
+  description: 'Web Resources Specification (A7) for Dice & Pixel, the crowdfunding platform for game projects.'
+
+servers:
+  - url: http://lbaw2644.lbaw.fe.up.pt
+    description: Production server
+
+externalDocs:
+  description: Find more info here.
+  url: https://gitlab.up.pt/lbaw/lbaw2627/lbaw2644.wiki/-/wikis/eap
+
+tags:
+  - name: 'M01: Authentication and Individual Profile'
+    description: 'Authentication, registration, logout, password recovery, Google OAuth and individual profile management.'
+  - name: 'M02: Campaign Discovery'
+    description: 'Campaign browsing, search, filtering, sorting, category pages, campaign details and the public campaign API.'
+  - name: 'M03: Campaign Management'
+    description: 'Campaign creation, editing, deletion, progress updates, media and backer management for campaign creators.'
+  - name: 'M04: Community Interactions'
+    description: 'Monetary and non-monetary contributions, comments, following, contribution history, followed campaigns, notifications and reports.'
+  - name: 'M05: Administration and Static Pages'
+    description: 'Administration dashboard, campaign and report moderation, category and user management, and the static pages.'
+
+paths:
+  /login:
+    get:
+      operationId: R101
+      summary: 'R101: Login Form'
+      description: 'Provide the login form. Access: PUB'
+      tags:
+        - 'M01: Authentication and Individual Profile'
+      x-ui: UI06
+      responses:
+        '200':
+          description: 'Ok. Show log-in UI'
+    post:
+      operationId: R102
+      summary: 'R102: Login Action'
+      description: 'Processes the login form submission. Access: PUB'
+      tags:
+        - 'M01: Authentication and Individual Profile'
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                email:
+                  type: string
+                  format: email
+                password:
+                  type: string
+                  format: password
+                remember:
+                  type: boolean
+                  default: false
+              required:
+                - email
+                - password
+      responses:
+        '302':
+          description: 'Redirect after processing the login credentials.'
+          headers:
+            Location:
+              schema:
+                type: string
+              examples:
+                302Success:
+                  description: 'Successful authentication. Redirect to the home page.'
+                  value: '/'
+                302Error:
+                  description: 'Failed authentication. Redirect to the login form.'
+                  value: '/login'
+
+  /logout:
+    post:
+      operationId: R103
+      summary: 'R103: Logout Action'
+      description: 'Logs out the current authenticated user. Access: USR, ADM'
+      tags:
+        - 'M01: Authentication and Individual Profile'
+      responses:
+        '302':
+          description: 'Redirect after processing the logout.'
+          headers:
+            Location:
+              schema:
+                type: string
+              examples:
+                302Success:
+                  description: 'Successful logout. Redirect to the login form.'
+                  value: '/login'
+                302Error:
+                  description: 'No active session. Redirect to the login form.'
+                  value: '/login'
+
+  /register:
+    get:
+      operationId: R104
+      summary: 'R104: Register Form'
+      description: 'Provide the new user registration form. Access: PUB'
+      tags:
+        - 'M01: Authentication and Individual Profile'
+      x-ui: UI07
+      responses:
+        '200':
+          description: 'Ok. Show sign-up UI'
+    post:
+      operationId: R105
+      summary: 'R105: Register Action'
+      description: 'Processes the new user registration form submission. Access: PUB'
+      tags:
+        - 'M01: Authentication and Individual Profile'
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                email:
+                  type: string
+                  format: email
+                password:
+                  type: string
+                  format: password
+                password_confirmation:
+                  type: string
+                  format: password
+              required:
+                - name
+                - email
+                - password
+                - password_confirmation
+      responses:
+        '302':
+          description: 'Redirect after processing the new user information.'
+          headers:
+            Location:
+              schema:
+                type: string
+              examples:
+                302Success:
+                  description: 'Successful registration. Redirect to the home page.'
+                  value: '/'
+                302Error:
+                  description: 'Failed registration. Redirect to the register form.'
+                  value: '/register'
+
+  /auth/google/redirect:
+    get:
+      operationId: R117
+      summary: 'R117: Google OAuth Redirect'
+      description: 'Starts the Google OAuth flow for sign-up and sign-in, redirecting the
+        visitor to the Google consent screen. Access: PUB. Rate limited to 10 requests per
+        minute.'
+      tags:
+        - 'M01: Authentication and Individual Profile'
+      responses:
+        '302':
+          description: 'Redirect to the Google consent screen.'
+          headers:
+            Location:
+              schema:
+                type: string
+              examples:
+                302Google:
+                  description: 'Google authorization endpoint.'
+                  value: 'https://accounts.google.com/o/oauth2/auth?client_id=...'
+                302Misconfigured:
+                  description: 'Google OAuth is not configured. Redirect to the register form.'
+                  value: '/register'
+  /auth/google/callback:
+    get:
+      operationId: R118
+      summary: 'R118: Google OAuth Callback'
+      description: 'Handles the authorization code returned by Google. Signs the visitor into
+        the account already linked to that Google identity, links the identity to the password
+        account that owns the verified e-mail, or creates a passwordless account. Access: PUB.'
+      tags:
+        - 'M01: Authentication and Individual Profile'
+      parameters:
+        - name: code
+          in: query
+          required: false
+          description: 'Authorization code issued by Google.'
+          schema:
+            type: string
+        - name: state
+          in: query
+          required: false
+          description: 'Opaque value used to protect against cross-site request forgery.'
+          schema:
+            type: string
+      responses:
+        '302':
+          description: 'Redirect after the OAuth exchange.'
+          headers:
+            Location:
+              schema:
+                type: string
+              examples:
+                302Success:
+                  description: 'Account created or already linked. Redirect to the home page.'
+                  value: '/'
+                302Error:
+                  description: 'Unverified e-mail, identity already linked elsewhere or a failed exchange.'
+                  value: '/register'
+        '429':
+          description: 'Too many attempts.'
+
+  /users/{id}:
+    get:
+      operationId: R106
+      summary: 'R106: View User Profile'
+      description: 'Show the individual user profile. Access: USR'
+      tags:
+        - 'M01: Authentication and Individual Profile'
+      x-ui: UI20
+      parameters:
+        - in: path
+          name: id
+          description: 'Identifier of the user.'
+          schema:
+            type: integer
+          required: true
+      responses:
+        '200':
+          description: 'Ok. Show the user profile UI'
+        '404':
+          description: 'User not found.'
+          content:
+            text/html:
+              schema:
+                type: string
+    put:
+      operationId: R108
+      summary: 'R108: Edit Profile Action'
+      description: 'Processes the profile edition form submission. Access: USR, OWN'
+      tags:
+        - 'M01: Authentication and Individual Profile'
+      parameters:
+        - in: path
+          name: id
+          description: 'Identifier of the user.'
+          schema:
+            type: integer
+          required: true
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                contact_details:
+                  type: string
+                photo:
+                  type: string
+                  format: binary
+                remove_photo:
+                  type: boolean
+                  default: false
+              required:
+                - name
+      responses:
+        '302':
+          description: 'Redirect after processing the profile information.'
+          headers:
+            Location:
+              schema:
+                type: string
+              examples:
+                302Success:
+                  description: 'Successful update. Redirect to the user profile.'
+                  value: '/users/{id}'
+                302Error:
+                  description: 'Failed update. Redirect to the edit profile form.'
+                  value: '/users/{id}/edit'
+        '403':
+          description: 'The authenticated user is not the owner of the profile.'
+    delete:
+      operationId: R109
+      summary: 'R109: Delete Own Account'
+      description: 'Anonymises and deactivates the authenticated user account and removes its personal data. Access: USR, OWN'
+      tags:
+        - 'M01: Authentication and Individual Profile'
+      parameters:
+        - in: path
+          name: id
+          description: 'Identifier of the user.'
+          schema:
+            type: integer
+          required: true
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                current_password:
+                  type: string
+                  description: 'Current password. Required for accounts that authenticate with a password.'
+                confirm_delete:
+                  type: boolean
+                  description: 'Explicit confirmation that the account must be deleted.'
+              required:
+                - confirm_delete
+      responses:
+        '302':
+          description: 'Redirect after processing the account deletion.'
+          headers:
+            Location:
+              schema:
+                type: string
+              examples:
+                302Success:
+                  description: 'Successful deletion. The user is logged out and redirected to the home page.'
+                  value: '/'
+                302Error:
+                  description: 'Failed validation, or the last administrator / an administrator owning categories cannot leave.'
+                  value: '/users/{id}/edit'
+        '403':
+          description: 'The authenticated user is not the owner of the profile.'
+
+  /users/{id}/edit:
+    get:
+      operationId: R107
+      summary: 'R107: Edit Profile Form'
+      description: 'Provide the form used to edit the individual user profile. Access: USR, OWN'
+      tags:
+        - 'M01: Authentication and Individual Profile'
+      x-ui: UI20
+      parameters:
+        - in: path
+          name: id
+          description: 'Identifier of the user.'
+          schema:
+            type: integer
+          required: true
+      responses:
+        '200':
+          description: 'Ok. Show the edit profile UI'
+        '403':
+          description: 'The authenticated user is not the owner of the profile.'
+
+  /:
+    get:
+      operationId: R201
+      summary: 'R201: Home Page'
+      description: 'Show the home page with a brief presentation of the platform and recent or popular campaigns. Access: PUB'
+      tags:
+        - 'M02: Campaign Discovery'
+      x-ui: UI01
+      responses:
+        '200':
+          description: 'Ok. Show the home UI'
+
+  /campaigns:
+    get:
+      operationId: R202
+      summary: 'R202: Browse Campaigns'
+      description: 'Show the unified campaign discovery page, optionally filtered by keyword, category, status and deadline and sorted by the selected criterion. Access: PUB'
+      tags:
+        - 'M02: Campaign Discovery'
+      x-ui: UI10
+      parameters:
+        - in: query
+          name: q
+          description: 'Keyword used in the basic or full-context search.'
+          schema:
+            type: string
+          required: false
+        - in: query
+          name: mode
+          description: 'Search mode used when a keyword is provided.'
+          schema:
+            $ref: '#/components/schemas/SearchMode'
+          required: false
+        - in: query
+          name: category
+          description: 'Identifier of the category used to filter the campaigns.'
+          schema:
+            type: integer
+          required: false
+        - in: query
+          name: status
+          description: 'Status used to filter the campaigns.'
+          schema:
+            $ref: '#/components/schemas/CampaignStatus'
+          required: false
+        - in: query
+          name: creator
+          description: 'Name of the campaign creator used to filter the results.'
+          schema:
+            type: string
+          required: false
+        - in: query
+          name: min_goal
+          description: 'Minimum funding goal of the campaigns.'
+          schema:
+            type: number
+            format: double
+            minimum: 0
+          required: false
+        - in: query
+          name: max_goal
+          description: 'Maximum funding goal of the campaigns.'
+          schema:
+            type: number
+            format: double
+            minimum: 0
+          required: false
+        - in: query
+          name: deadline
+          description: 'Deadline filter: open, 7days, 30days, ended or a YYYY-MM-DD date.'
+          schema:
+            type: string
+            example: '30days'
+          required: false
+        - in: query
+          name: sort
+          description: 'Ordering criterion of the campaign list.'
+          schema:
+            type: string
+            enum:
+              - active
+              - recent
+              - popular
+              - deadline
+          required: false
+        - in: query
+          name: page
+          description: 'Page of results to show.'
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+          required: false
+      responses:
+        '200':
+          description: 'Ok. Show the campaign list UI'
+    post:
+      operationId: R302
+      summary: 'R302: Create Campaign Action'
+      description: 'Processes the campaign creation form and records the opening fee confirmation. Access: USR'
+      tags:
+        - 'M03: Campaign Management'
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema: &campaignCreateForm
+              type: object
+              properties:
+                title:
+                  type: string
+                description:
+                  type: string
+                category_id:
+                  type: integer
+                goal:
+                  type: number
+                  format: double
+                  minimum: 0
+                  exclusiveMinimum: true
+                deadline:
+                  type: string
+                  format: date
+                  description: Last calendar day of support in Europe/Lisbon. Closes at the next local midnight.
+                pay_opening_fee:
+                  type: boolean
+                  default: true
+                  description: 'Confirms that the campaign opening fee has been paid.'
+                cover_image:
+                  type: string
+                  format: binary
+                  description: 'Optional JPEG, PNG, WebP or GIF up to 5 MB. Requires multipart form data.'
+              required:
+                - title
+                - description
+                - category_id
+                - goal
+                - deadline
+          multipart/form-data:
+            schema: *campaignCreateForm
+      responses:
+        '302':
+          description: 'Redirect after creating the campaign and confirming the opening fee.'
+          headers:
+            Location:
+              schema:
+                type: string
+              examples:
+                302Success:
+                  description: 'Campaign created. Redirect to the campaign details page.'
+                  value: '/campaigns/{id}'
+                302Error:
+                  description: 'Invalid campaign data. Redirect to the create campaign form.'
+                  value: '/campaigns/create'
+
+  /campaigns/{id}:
+    get:
+      operationId: R203
+      summary: 'R203: View Campaign Details'
+      description: 'Show the details of a campaign, including its progress, updates, comments and backers. Access: PUB'
+      tags:
+        - 'M02: Campaign Discovery'
+      x-ui: UI12
+      parameters:
+        - in: path
+          name: id
+          description: 'Identifier of the campaign.'
+          schema:
+            type: integer
+          required: true
+      responses:
+        '200':
+          description: 'Ok. Show the campaign details UI'
+        '404':
+          description: 'Campaign not found.'
+    put:
+      operationId: R304
+      summary: 'R304: Edit Campaign Action'
+      description: 'Processes the campaign edition form submission. Submit multipart uploads as POST with _method=PUT. Access: USR, OWN'
+      tags:
+        - 'M03: Campaign Management'
+      parameters:
+        - in: path
+          name: id
+          description: 'Identifier of the campaign.'
+          schema:
+            type: integer
+          required: true
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema: &campaignEditForm
+              type: object
+              properties:
+                title:
+                  type: string
+                description:
+                  type: string
+                category_id:
+                  type: integer
+                goal:
+                  type: number
+                  format: double
+                  minimum: 0
+                  exclusiveMinimum: true
+                deadline:
+                  type: string
+                  format: date
+                  description: Last calendar day of support in Europe/Lisbon. Closes at the next local midnight.
+                cover_image:
+                  type: string
+                  format: binary
+                  description: 'Optional JPEG, PNG, WebP or GIF up to 5 MB. Requires multipart form data.'
+                remove_cover:
+                  type: boolean
+                  description: 'Remove the current cover. Cannot be combined with a cover upload.'
+              required:
+                - title
+                - description
+                - category_id
+          multipart/form-data:
+            schema: *campaignEditForm
+      responses:
+        '302':
+          description: 'Redirect after processing the campaign information.'
+          headers:
+            Location:
+              schema:
+                type: string
+              examples:
+                302Success:
+                  description: 'Campaign updated. Redirect to the campaign details page.'
+                  value: '/campaigns/{id}'
+                302Error:
+                  description: 'Invalid campaign data. Redirect to the edit campaign form.'
+                  value: '/campaigns/{id}/edit'
+        '403':
+          description: 'The authenticated user is not the campaign creator.'
+        '404':
+          description: 'Campaign not found.'
+    delete:
+      operationId: R305
+      summary: 'R305: Delete Campaign Action'
+      description: 'Deletes a campaign that has not received contributions, or archives it otherwise. Access: USR, OWN'
+      tags:
+        - 'M03: Campaign Management'
+      parameters:
+        - in: path
+          name: id
+          description: 'Identifier of the campaign.'
+          schema:
+            type: integer
+          required: true
+      responses:
+        '302':
+          description: 'Redirect after processing the campaign removal.'
+          headers:
+            Location:
+              schema:
+                type: string
+              examples:
+                302Success:
+                  description: 'Campaign deleted or archived. Redirect to the campaign list.'
+                  value: '/campaigns'
+                302Error:
+                  description: 'The campaign cannot be removed. Redirect to the campaign details page.'
+                  value: '/campaigns/{id}'
+        '403':
+          description: 'The authenticated user is not the campaign creator.'
+        '404':
+          description: 'Campaign not found.'
+
+  /campaigns/{id}/archive:
+    put:
+      operationId: R318
+      summary: Archive campaign while preserving its records
+      description: Only the active primary creator can archive a community campaign. Already archived and suspended campaigns cannot be archived again.
+      tags:
+        - 'M03: Campaign Management'
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: integer
+          required: true
+      responses:
+        '302':
+          description: Redirect to My Campaigns after processing the request.
+        '403':
+          description: The authenticated user cannot archive the campaign.
+        '404':
+          description: Campaign not found.
+
+  /api/campaigns:
+    get:
+      operationId: R205
+      summary: 'R205: Search Campaigns API'
+      description: 'Searches and filters campaigns and returns the results as JSON. Access: PUB'
+      tags:
+        - 'M02: Campaign Discovery'
+      parameters:
+        - in: query
+          name: q
+          description: 'Keyword used in the full-text search.'
+          schema:
+            type: string
+          required: false
+        - in: query
+          name: mode
+          description: 'Search mode used when a keyword is provided.'
+          schema:
+            $ref: '#/components/schemas/SearchMode'
+          required: false
+        - in: query
+          name: category
+          description: 'Identifier of the category used to filter the campaigns.'
+          schema:
+            type: integer
+          required: false
+        - in: query
+          name: status
+          description: 'Status used to filter the campaigns.'
+          schema:
+            $ref: '#/components/schemas/CampaignStatus'
+          required: false
+        - in: query
+          name: creator
+          description: 'Name of the campaign creator used to filter the results.'
+          schema:
+            type: string
+          required: false
+        - in: query
+          name: min_goal
+          description: 'Minimum funding goal of the campaigns.'
+          schema:
+            type: number
+            format: double
+            minimum: 0
+          required: false
+        - in: query
+          name: max_goal
+          description: 'Maximum funding goal of the campaigns.'
+          schema:
+            type: number
+            format: double
+            minimum: 0
+          required: false
+        - in: query
+          name: deadline
+          description: 'Deadline filter: open, 7days, 30days, ended or a YYYY-MM-DD date.'
+          schema:
+            type: string
+            example: '30days'
+          required: false
+        - in: query
+          name: sort
+          description: 'Ordering criterion of the results.'
+          schema:
+            type: string
+            enum:
+              - active
+              - recent
+              - popular
+              - deadline
+          required: false
+        - in: query
+          name: page
+          description: 'Page of results to return.'
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+          required: false
+        - in: query
+          name: per_page
+          description: 'Number of results per page.'
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 50
+            default: 12
+          required: false
+      responses:
+        '200':
+          description: 'Ok. Return the campaigns as JSON.'
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CampaignSummary'
+              example:
+                - id: 1
+                  title: 'Starfall Tactics'
+                  description: 'A turn-based strategy game set in a collapsing galaxy.'
+                  goal: 15000.00
+                  deadline: '2027-01-31T23:59:59Z'
+                  status: active
+                  created_at: '2026-10-01T10:00:00Z'
+                  category:
+                    id: 2
+                    name: 'Strategy'
+                    description: 'Strategy and tactical games.'
+                  owner:
+                    id: 2
+                    name: 'Creator One'
+                  raised: 8500.00
+                  backers: 132
+                - id: 2
+                  title: 'Pixel Harvest'
+                  description: 'A cozy farming simulation with a hand-drawn pixel art world.'
+                  goal: 8000.00
+                  deadline: '2026-12-15T23:59:59Z'
+                  status: active
+                  created_at: '2026-09-20T15:30:00Z'
+                  category:
+                    id: 1
+                    name: 'Simulation'
+                    description: 'Simulation and management games.'
+                  owner:
+                    id: 3
+                    name: 'Creator Two'
+                  raised: 3200.00
+                  backers: 64
+        '400':
+          description: 'Invalid query parameters.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /campaigns/create:
+    get:
+      operationId: R301
+      summary: 'R301: Create Campaign Form'
+      description: 'Provide the form used to create a campaign. Access: USR'
+      tags:
+        - 'M03: Campaign Management'
+      x-ui: UI13
+      responses:
+        '200':
+          description: 'Ok. Show the create campaign UI'
+
+  /campaigns/{id}/edit:
+    get:
+      operationId: R303
+      summary: 'R303: Edit Campaign Form'
+      description: 'Provide the form used to edit a campaign. Access: USR, OWN'
+      tags:
+        - 'M03: Campaign Management'
+      x-ui: UI13
+      parameters:
+        - in: path
+          name: id
+          description: 'Identifier of the campaign.'
+          schema:
+            type: integer
+          required: true
+      responses:
+        '200':
+          description: 'Ok. Show the edit campaign UI'
+        '403':
+          description: 'The authenticated user is not the campaign creator.'
+        '404':
+          description: 'Campaign not found.'
+
+  /campaigns/{id}/updates:
+    post:
+      operationId: R306
+      summary: 'R306: Post Campaign Update Action'
+      description: 'Processes the submission of a progress update for a campaign. Access: USR, OWN'
+      tags:
+        - 'M03: Campaign Management'
+      parameters:
+        - in: path
+          name: id
+          description: 'Identifier of the campaign.'
+          schema:
+            type: integer
+          required: true
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                title:
+                  type: string
+                content:
+                  type: string
+              required:
+                - title
+                - content
+      responses:
+        '302':
+          description: 'Redirect after processing the campaign update.'
+          headers:
+            Location:
+              schema:
+                type: string
+              examples:
+                302Success:
+                  description: 'Update published. Redirect to the campaign details page.'
+                  value: '/campaigns/{id}'
+                302Error:
+                  description: 'Invalid update data. Redirect to the campaign details page.'
+                  value: '/campaigns/{id}'
+        '403':
+          description: 'The authenticated user is not the campaign creator.'
+        '404':
+          description: 'Campaign not found.'
+
+  /users/{id}/campaigns:
+    get:
+      operationId: R307
+      summary: 'R307: My Campaigns'
+      description: 'Show the campaigns created by a user. Access: USR, OWN'
+      tags:
+        - 'M03: Campaign Management'
+      x-ui: UI14
+      parameters:
+        - in: path
+          name: id
+          description: 'Identifier of the user.'
+          schema:
+            type: integer
+          required: true
+      responses:
+        '200':
+          description: 'Ok. Show the my campaigns UI'
+        '403':
+          description: 'The authenticated user is not the owner of the campaign list.'
+
+  /campaigns/{id}/contributions:
+    post:
+      operationId: R401
+      summary: 'R401: Monetary Contribution Action'
+      description: 'Starts a hosted Stripe Checkout session for a monetary contribution, optionally anonymous. The contribution is only recorded once Stripe confirms the payment (R528 or R529). Card data never reaches the application. Access: USR'
+      tags:
+        - 'M04: Community Interactions'
+      parameters:
+        - in: path
+          name: id
+          description: 'Identifier of the campaign.'
+          schema:
+            type: integer
+          required: true
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                amount:
+                  type: number
+                  format: double
+                  minimum: 0
+                  exclusiveMinimum: true
+                is_anonymous:
+                  type: boolean
+                  default: false
+              required:
+                - amount
+      responses:
+        '303':
+          description: 'Redirect to the Stripe-hosted checkout page.'
+          headers:
+            Location:
+              schema:
+                type: string
+                format: uri
+              examples:
+                303Checkout:
+                  description: 'Stripe Checkout URL.'
+                  value: 'https://checkout.stripe.com/c/pay/cs_test_...'
+        '302':
+          description: 'Redirect back to the campaign details page when the contribution cannot be started (validation error, closed campaign or Stripe failure).'
+          headers:
+            Location:
+              schema:
+                type: string
+              examples:
+                302Error:
+                  description: 'Contribution rejected. Redirect to the campaign details page.'
+                  value: '/campaigns/{id}'
+        '404':
+          description: 'Campaign not found.'
+
+  /campaigns/{id}/contributions/complete:
+    get:
+      operationId: R528
+      summary: 'R528: Stripe Checkout Completion'
+      description: 'Return URL used by Stripe after a payment attempt. The session is re-read from Stripe and must belong to this campaign and the signed-in user. A paid session is settled once, either as a contribution or with a refund request if the campaign or backer is no longer eligible. Access: USR, OWN'
+      tags:
+        - 'M04: Community Interactions'
+      parameters:
+        - in: path
+          name: id
+          description: 'Identifier of the campaign.'
+          schema:
+            type: integer
+          required: true
+        - in: query
+          name: session_id
+          description: 'Stripe Checkout Session identifier, filled by Stripe from the {CHECKOUT_SESSION_ID} template.'
+          schema:
+            type: string
+          required: true
+      responses:
+        '302':
+          description: 'Redirect to the campaign details, platform support, or catalogue with the payment outcome.'
+          headers:
+            Location:
+              schema:
+                type: string
+              examples:
+                302Recorded:
+                  description: 'The paid contribution was recorded (or had already been recorded).'
+                  value: '/campaigns/{id}'
+                302Error:
+                  description: 'The payment could not be verified or was not completed.'
+                  value: '/campaigns/{id}'
+                302Refund:
+                  description: 'A refund was requested after the campaign stopped accepting contributions.'
+                  value: '/campaigns'
+        '403':
+          description: 'The session belongs to another user.'
+        '404':
+          description: 'The session belongs to another campaign.'
+
+  /stripe/webhook:
+    post:
+      operationId: R529
+      summary: 'R529: Stripe Webhook'
+      description: 'Stripe server-to-server notification. Authenticated by the Stripe signature (STRIPE_WEBHOOK_SECRET) and exempt from CSRF. A paid checkout.session.completed event settles the payment idempotently as a contribution or a refund request. Access: PUB (signature)'
+      tags:
+        - 'M04: Community Interactions'
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              description: 'Raw Stripe event payload.'
+      responses:
+        '200':
+          description: 'Event acknowledged.'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  received:
+                    type: boolean
+        '400':
+          description: 'Invalid signature or malformed payload.'
+        '500':
+          description: 'The webhook secret is not configured or the payment could not be settled. Settlement failures can be retried.'
+
+  /campaigns/{id}/contributions/non-monetary:
+    post:
+      operationId: R402
+      summary: 'R402: Non-Monetary Contribution Toggle'
+      description: 'Toggles a non-monetary contribution (like or social support) on a campaign: records it if absent or removes it if already given. Returns JSON for AJAX requests or redirects otherwise. Access: USR'
+      tags:
+        - 'M04: Community Interactions'
+      parameters:
+        - in: path
+          name: id
+          description: 'Identifier of the campaign.'
+          schema:
+            type: integer
+          required: true
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                type:
+                  $ref: '#/components/schemas/ContributionType'
+                is_anonymous:
+                  type: boolean
+                  default: false
+              required:
+                - type
+      responses:
+        '200':
+          description: 'AJAX response confirming whether the support was added or removed.'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  supported:
+                    type: boolean
+                  likes_count:
+                    type: integer
+                  social_support_count:
+                    type: integer
+                  message:
+                    type: string
+        '302':
+          description: 'Redirect after toggling the non-monetary contribution.'
+          headers:
+            Location:
+              schema:
+                type: string
+              examples:
+                302Success:
+                  description: 'Contribution toggled. Redirect to the campaign details page.'
+                  value: '/campaigns/{id}'
+                302Error:
+                  description: 'Invalid request or closed campaign. Redirect to the campaign details page.'
+                  value: '/campaigns/{id}'
+        '404':
+          description: 'Campaign not found.'
+
+  /campaigns/{id}/comments:
+    post:
+      operationId: R403
+      summary: 'R403: Comment Action'
+      description: 'Processes the submission of a comment on a campaign. Returns JSON for AJAX requests or redirects otherwise. Access: USR'
+      tags:
+        - 'M04: Community Interactions'
+      parameters:
+        - in: path
+          name: id
+          description: 'Identifier of the campaign.'
+          schema:
+            type: integer
+          required: true
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                content:
+                  type: string
+              required:
+                - content
+      responses:
+        '200':
+          description: 'AJAX response containing the newly created comment payload.'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  comment:
+                    type: object
+                  comments_count:
+                    type: integer
+        '302':
+          description: 'Redirect after processing the comment.'
+          headers:
+            Location:
+              schema:
+                type: string
+              examples:
+                302Success:
+                  description: 'Comment published. Redirect to the campaign details page.'
+                  value: '/campaigns/{id}'
+                302Error:
+                  description: 'Invalid comment. Redirect to the campaign details page.'
+                  value: '/campaigns/{id}'
+        '404':
+          description: 'Campaign not found.'
+
+  /campaigns/{id}/follow:
+    post:
+      operationId: R404
+      summary: 'R404: Follow Campaign Action'
+      description: 'Starts following a campaign. Returns JSON for AJAX requests or redirects otherwise. Access: USR'
+      tags:
+        - 'M04: Community Interactions'
+      parameters:
+        - in: path
+          name: id
+          description: 'Identifier of the campaign.'
+          schema:
+            type: integer
+          required: true
+      responses:
+        '200':
+          description: 'AJAX response with updated follow state and followers count.'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  following:
+                    type: boolean
+                  followers_count:
+                    type: integer
+        '302':
+          description: 'Redirect after following the campaign.'
+          headers:
+            Location:
+              schema:
+                type: string
+              examples:
+                302Success:
+                  description: 'Campaign followed. Redirect to the campaign details page.'
+                  value: '/campaigns/{id}'
+                302Error:
+                  description: 'The campaign is already followed. Redirect to the campaign details page.'
+                  value: '/campaigns/{id}'
+        '404':
+          description: 'Campaign not found.'
+
+  /campaigns/{id}/unfollow:
+    post:
+      operationId: R405
+      summary: 'R405: Unfollow Campaign Action'
+      description: 'Stops following a campaign. Returns JSON for AJAX requests or redirects otherwise. Access: USR'
+      tags:
+        - 'M04: Community Interactions'
+      parameters:
+        - in: path
+          name: id
+          description: 'Identifier of the campaign.'
+          schema:
+            type: integer
+          required: true
+      responses:
+        '200':
+          description: 'AJAX response with updated follow state and followers count.'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  following:
+                    type: boolean
+                  followers_count:
+                    type: integer
+        '302':
+          description: 'Redirect after unfollowing the campaign.'
+          headers:
+            Location:
+              schema:
+                type: string
+              examples:
+                302Success:
+                  description: 'Campaign unfollowed. Redirect to the campaign details page.'
+                  value: '/campaigns/{id}'
+                302Error:
+                  description: 'The campaign is not followed. Redirect to the campaign details page.'
+                  value: '/campaigns/{id}'
+        '404':
+          description: 'Campaign not found.'
+
+  /users/{id}/contributions:
+    get:
+      operationId: R406
+      summary: 'R406: My Contributions'
+      description: 'Show the contributions made by a user. Access: USR, OWN'
+      tags:
+        - 'M04: Community Interactions'
+      x-ui: UI21
+      parameters:
+        - in: path
+          name: id
+          description: 'Identifier of the user.'
+          schema:
+            type: integer
+          required: true
+      responses:
+        '200':
+          description: 'Ok. Show the my contributions UI'
+        '403':
+          description: 'The authenticated user is not the owner of the contribution history.'
+
+  /users/{id}/following:
+    get:
+      operationId: R407
+      summary: 'R407: Followed Campaigns'
+      description: 'Show the campaigns followed by a user. Access: USR, OWN'
+      tags:
+        - 'M04: Community Interactions'
+      x-ui: UI22
+      parameters:
+        - in: path
+          name: id
+          description: 'Identifier of the user.'
+          schema:
+            type: integer
+          required: true
+      responses:
+        '200':
+          description: 'Ok. Show the followed campaigns UI'
+        '403':
+          description: 'The authenticated user is not the owner of the followed campaigns list.'
+
+  /users/{id}/following/digest:
+    put:
+      operationId: R418
+      summary: Update monthly followed campaign email preference
+      tags:
+        - 'M04: Community Interactions'
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: integer
+          required: true
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              required: [monthly_digest_enabled]
+              properties:
+                monthly_digest_enabled:
+                  type: boolean
+      responses:
+        '302':
+          description: Redirect to the user's followed campaigns.
+        '403':
+          description: The authenticated user cannot change another user's preference.
+        '404':
+          description: User not found.
+
+  /api/campaigns/{id}/contributions:
+    get:
+      operationId: R408
+      summary: 'R408: Campaign Contributions API'
+      description: 'Returns the contributions made to a campaign as JSON. Access: PUB'
+      tags:
+        - 'M04: Community Interactions'
+      parameters:
+        - in: path
+          name: id
+          description: 'Identifier of the campaign.'
+          schema:
+            type: integer
+          required: true
+      responses:
+        '200':
+          description: 'Ok. Return the contributions as JSON.'
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Contribution'
+              example:
+                - id: 10
+                  date: '2026-10-20T14:05:00Z'
+                  amount: 50.00
+                  is_anonymous: false
+                  user:
+                    id: 4
+                    name: 'Backer'
+                - id: 11
+                  date: '2026-10-21T09:30:00Z'
+                  type: like
+                  is_anonymous: true
+        '404':
+          description: 'Campaign not found.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /api/campaigns/{id}/comments:
+    get:
+      operationId: R409
+      summary: 'R409: Campaign Comments API'
+      description: 'Returns the comments posted on a campaign as JSON. Access: PUB'
+      tags:
+        - 'M04: Community Interactions'
+      parameters:
+        - in: path
+          name: id
+          description: 'Identifier of the campaign.'
+          schema:
+            type: integer
+          required: true
+      responses:
+        '200':
+          description: 'Ok. Return the comments as JSON.'
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Comment'
+              example:
+                - id: 7
+                  content: 'The art style looks great. Looking forward to the release!'
+                  date: '2026-10-22T18:12:00Z'
+                  author:
+                    id: 4
+                    name: 'Backer'
+        '404':
+          description: 'Campaign not found.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /admin:
+    get:
+      operationId: R501
+      summary: 'R501: Administration Dashboard'
+      description: 'Show the administration dashboard with an overview of the platform, summary cards and the analytics charts (campaign status, top categories, monthly contributions, campaign creation and registrations). Access: ADM'
+      tags:
+        - 'M05: Administration and Static Pages'
+      x-ui: UI30
+      responses:
+        '200':
+          description: 'Ok. Show the administration dashboard UI'
+        '403':
+          description: 'The authenticated user is not an administrator.'
+
+  /admin/campaigns:
+    get:
+      operationId: R502
+      summary: 'R502: Manage Campaigns'
+      description: 'Show the campaign management page with all campaigns and an optional status filter. Access: ADM'
+      tags:
+        - 'M05: Administration and Static Pages'
+      x-ui: UI31
+      parameters:
+        - in: query
+          name: status
+          description: 'Status used to filter the campaigns.'
+          schema:
+            $ref: '#/components/schemas/CampaignStatus'
+          required: false
+        - in: query
+          name: page
+          description: 'Page of results to show.'
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+          required: false
+      responses:
+        '200':
+          description: 'Ok. Show the manage campaigns UI'
+        '403':
+          description: 'The authenticated user is not an administrator.'
+
+  /admin/campaigns/{id}/status:
+    put:
+      operationId: R503
+      summary: 'R503: Moderate Campaign Action'
+      description: 'Approves, suspends or archives a campaign. Access: ADM'
+      tags:
+        - 'M05: Administration and Static Pages'
+      parameters:
+        - in: path
+          name: id
+          description: 'Identifier of the campaign.'
+          schema:
+            type: integer
+          required: true
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                status:
+                  type: string
+                  enum:
+                    - active
+                    - suspended
+                    - archived
+                reason:
+                  type: string
+              required:
+                - status
+      responses:
+        '302':
+          description: 'Redirect after moderating the campaign.'
+          headers:
+            Location:
+              schema:
+                type: string
+              examples:
+                302Success:
+                  description: 'Campaign moderated. Redirect to the manage campaigns page.'
+                  value: '/admin/campaigns'
+                302Error:
+                  description: 'Invalid moderation data. Redirect to the manage campaigns page.'
+                  value: '/admin/campaigns'
+        '403':
+          description: 'The authenticated user is not an administrator.'
+        '404':
+          description: 'Campaign not found.'
+
+  /admin/campaigns/{id}:
+    delete:
+      operationId: R504
+      summary: 'R504: Remove Campaign Action'
+      description: 'Removes a campaign from the platform, or suspends it when it already has contributions. Access: ADM'
+      tags:
+        - 'M05: Administration and Static Pages'
+      parameters:
+        - in: path
+          name: id
+          description: 'Identifier of the campaign.'
+          schema:
+            type: integer
+          required: true
+      requestBody:
+        required: false
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                reason:
+                  type: string
+      responses:
+        '302':
+          description: 'Redirect after removing the campaign.'
+          headers:
+            Location:
+              schema:
+                type: string
+              examples:
+                302Success:
+                  description: 'Campaign removed. Redirect to the manage campaigns page.'
+                  value: '/admin/campaigns'
+                302Error:
+                  description: 'The campaign cannot be removed. Redirect to the manage campaigns page.'
+                  value: '/admin/campaigns'
+        '403':
+          description: 'The authenticated user is not an administrator.'
+        '404':
+          description: 'Campaign not found.'
+
+  /admin/reports:
+    get:
+      operationId: R505
+      summary: 'R505: Manage Reports'
+      description: 'Show the reports submitted by users, including the reported campaigns and reasons. Access: ADM'
+      tags:
+        - 'M05: Administration and Static Pages'
+      x-ui: UI34
+      parameters:
+        - in: query
+          name: status
+          description: 'Status used to filter the reports.'
+          schema:
+            type: string
+            enum:
+              - pending
+              - reviewed
+              - dismissed
+          required: false
+        - in: query
+          name: page
+          description: 'Page of results to show.'
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+          required: false
+      responses:
+        '200':
+          description: 'Ok. Show the manage reports UI'
+        '403':
+          description: 'The authenticated user is not an administrator.'
+
+  /admin/reports/{id}:
+    post:
+      operationId: R506
+      summary: 'R506: Review Report Action'
+      description: 'Reviews a report and, when necessary, suspends the reported campaign. Access: ADM'
+      tags:
+        - 'M05: Administration and Static Pages'
+      parameters:
+        - in: path
+          name: id
+          description: 'Identifier of the report.'
+          schema:
+            type: integer
+          required: true
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                status:
+                  type: string
+                  enum:
+                    - reviewed
+                    - dismissed
+                remove_content:
+                  type: boolean
+                  default: false
+              required:
+                - status
+      responses:
+        '302':
+          description: 'Redirect after reviewing the report.'
+          headers:
+            Location:
+              schema:
+                type: string
+              examples:
+                302Success:
+                  description: 'Report reviewed. Redirect to the manage reports page.'
+                  value: '/admin/reports'
+                302Error:
+                  description: 'Invalid review data. Redirect to the manage reports page.'
+                  value: '/admin/reports'
+        '403':
+          description: 'The authenticated user is not an administrator.'
+        '404':
+          description: 'Report not found.'
+
+  /support-platform:
+    get:
+      operationId: R530
+      summary: 'View official platform support'
+      description: 'Shows the official campaign, global milestones, and the supporter leaderboard. Signed-in users can also view their personal progress. Access: PUB'
+      tags:
+        - 'M04: Community Interactions'
+      responses:
+        '200':
+          description: 'Platform support page.'
+        '404':
+          description: 'The official campaign has not been configured.'
+
+  /support-platform/donate:
+    post:
+      operationId: R531
+      summary: 'Start a platform donation'
+      description: 'Starts Stripe Checkout for the official campaign. Only confirmed payments count toward milestones. Access: USR'
+      tags:
+        - 'M04: Community Interactions'
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              required: [amount]
+              properties:
+                amount:
+                  type: number
+                  minimum: 0.50
+                  maximum: 100000
+                  multipleOf: 0.01
+                is_anonymous:
+                  type: boolean
+                  default: false
+      responses:
+        '303':
+          description: 'Redirect to Stripe Checkout.'
+        '302':
+          description: 'Redirect to sign-in or back to platform support with an error.'
+        '403':
+          description: 'The user cannot donate to this campaign.'
+        '404':
+          description: 'The official campaign has not been configured.'
+
+  /users/{id}/supporter-theme:
+    patch:
+      operationId: R532
+      summary: 'Change the equipped supporter skin'
+      description: 'Equip an unlocked skin, use none for the default style, or send an empty value to equip the highest unlocked tier automatically. Access: OWN'
+      tags:
+        - 'M01: Authentication and Individual Profile'
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                equipped_platform_tier:
+                  type: string
+                  nullable: true
+      responses:
+        '302':
+          description: 'Redirect to the profile with the updated skin or validation errors, or to sign-in.'
+        '403':
+          description: 'The user cannot edit this profile.'
+        '404':
+          description: 'The profile was not found.'
+
+  /about:
+    get:
+      operationId: R507
+      summary: 'R507: About Page'
+      description: 'Show the page with a complete description of the platform and its creators. Access: PUB'
+      tags:
+        - 'M05: Administration and Static Pages'
+      x-ui: UI02
+      responses:
+        '200':
+          description: 'Ok. Show the about UI'
+
+  /features:
+    get:
+      operationId: R508
+      summary: 'R508: Main Features Page'
+      description: 'Show the page with the main features of the platform. Access: PUB'
+      tags:
+        - 'M05: Administration and Static Pages'
+      x-ui: UI03
+      responses:
+        '200':
+          description: 'Ok. Show the main features UI'
+
+  /faq:
+    get:
+      operationId: R509
+      summary: 'R509: FAQ Page'
+      description: 'Show the frequently asked questions and their answers. Access: PUB'
+      tags:
+        - 'M05: Administration and Static Pages'
+      x-ui: UI04
+      responses:
+        '200':
+          description: 'Ok. Show the FAQ UI'
+
+  /contacts:
+    get:
+      operationId: R510
+      summary: 'R510: Contacts Page'
+      description: 'Show the contacts of the platform creators. Access: PUB'
+      tags:
+        - 'M05: Administration and Static Pages'
+      x-ui: UI05
+      responses:
+        '200':
+          description: 'Ok. Show the contacts UI'
+
+  /users/{id}/notifications:
+    get:
+      operationId: R410
+      summary: 'R410: View Notifications'
+      description: 'Show the notifications of the authenticated user, optionally filtered by read status and type. Access: USR, OWN'
+      tags:
+        - 'M04: Community Interactions'
+      parameters:
+        - in: path
+          name: id
+          description: 'Identifier of the user.'
+          schema:
+            type: integer
+          required: true
+        - in: query
+          name: status
+          description: 'Read status filter.'
+          schema:
+            type: string
+            enum:
+              - unread
+              - read
+        - in: query
+          name: type
+          description: 'Notification type filter.'
+          schema:
+            $ref: '#/components/schemas/NotificationType'
+        - in: query
+          name: page
+          description: 'Page number of the paginated list.'
+          schema:
+            type: integer
+            minimum: 1
+      responses:
+        '200':
+          description: 'Ok. Show the notifications UI'
+        '403':
+          description: 'The authenticated user is not the owner of the notifications.'
+        '404':
+          description: 'User not found.'
+
+  /api/users/{id}/notifications:
+    get:
+      operationId: R411
+      summary: 'R411: Notifications API'
+      description: 'Returns the authenticated user notifications and the unread count as JSON. Access: USR, OWN'
+      tags:
+        - 'M04: Community Interactions'
+      parameters:
+        - in: path
+          name: id
+          description: 'Identifier of the user.'
+          schema:
+            type: integer
+          required: true
+        - in: query
+          name: status
+          description: 'Read status filter.'
+          schema:
+            type: string
+            enum:
+              - unread
+              - read
+        - in: query
+          name: type
+          description: 'Notification type filter.'
+          schema:
+            $ref: '#/components/schemas/NotificationType'
+      responses:
+        '200':
+          description: 'Ok. Return the notifications and the unread count as JSON.'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  unread_count:
+                    type: integer
+                  notifications:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Notification'
+              example:
+                unread_count: 2
+                notifications:
+                  - id: 5
+                    type: campaignUpdate
+                    type_label: 'Campaign update'
+                    message: 'A new progress update was posted on "Moonlit Manor".'
+                    is_read: false
+                    date: '2026-12-04T10:15:00Z'
+                    campaign_id: 1
+                    campaign_title: 'Moonlit Manor'
+                    url: '/campaigns/1'
+        '403':
+          description: 'The authenticated user is not the owner of the notifications.'
+        '404':
+          description: 'User not found.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /notifications/{id}/read:
+    post:
+      operationId: R412
+      summary: 'R412: Mark Notification as Read'
+      description: 'Marks a single notification of the authenticated user as read. Access: USR, OWN'
+      tags:
+        - 'M04: Community Interactions'
+      parameters:
+        - in: path
+          name: id
+          description: 'Identifier of the notification.'
+          schema:
+            type: integer
+          required: true
+      responses:
+        '200':
+          description: 'Ok. Return the updated notification and the unread count as JSON.'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  notification:
+                    $ref: '#/components/schemas/Notification'
+                  unread_count:
+                    type: integer
+        '302':
+          description: 'Redirect to the notifications page after marking the notification as read.'
+          headers:
+            Location:
+              schema:
+                type: string
+              examples:
+                302Success:
+                  description: 'Notification marked as read.'
+                  value: '/users/{id}/notifications'
+        '403':
+          description: 'The notification does not belong to the authenticated user.'
+        '404':
+          description: 'Notification not found.'
+
+  /users/{id}/notifications/read-all:
+    post:
+      operationId: R413
+      summary: 'R413: Mark All Notifications as Read'
+      description: 'Marks every unread notification of the authenticated user as read. Access: USR, OWN'
+      tags:
+        - 'M04: Community Interactions'
+      parameters:
+        - in: path
+          name: id
+          description: 'Identifier of the user.'
+          schema:
+            type: integer
+          required: true
+      responses:
+        '200':
+          description: 'Ok. Return the number of updated notifications as JSON.'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  updated:
+                    type: integer
+                  unread_count:
+                    type: integer
+        '302':
+          description: 'Redirect to the notifications page after marking every notification as read.'
+          headers:
+            Location:
+              schema:
+                type: string
+        '403':
+          description: 'The authenticated user is not the owner of the notifications.'
+        '404':
+          description: 'User not found.'
+
+  /campaigns/{id}/backers:
+    get:
+      operationId: R308
+      summary: 'R308: Campaign Backers'
+      description: 'Show the contributions made to a campaign to its creator, optionally filtered by contribution type and validity. Access: USR, OWN'
+      tags:
+        - 'M03: Campaign Management'
+      parameters:
+        - in: path
+          name: id
+          description: 'Identifier of the campaign.'
+          schema:
+            type: integer
+          required: true
+        - in: query
+          name: type
+          description: 'Contribution type filter.'
+          schema:
+            type: string
+            enum:
+              - monetary
+              - non_monetary
+        - in: query
+          name: validity
+          description: 'Whether the contributions are still valid (a suspended campaign invalidates them).'
+          schema:
+            type: string
+            enum:
+              - valid
+              - invalid
+        - in: query
+          name: page
+          description: 'Page number of the paginated list.'
+          schema:
+            type: integer
+            minimum: 1
+      responses:
+        '200':
+          description: 'Ok. Show the campaign backers UI'
+        '403':
+          description: 'The authenticated user is not the creator of the campaign.'
+        '404':
+          description: 'Campaign not found.'
+
+  /users/{id}/comments:
+    get:
+      operationId: R414
+      summary: 'R414: View Comments on Own Campaigns'
+      description: 'Show every comment posted on the campaigns of the authenticated creator, optionally filtered by one of their campaigns. Access: USR, OWN'
+      tags:
+        - 'M04: Community Interactions'
+      parameters:
+        - in: path
+          name: id
+          description: 'Identifier of the campaign creator.'
+          schema:
+            type: integer
+          required: true
+        - in: query
+          name: campaign
+          description: 'Restrict the feed to one of the creator campaigns.'
+          schema:
+            type: integer
+        - in: query
+          name: page
+          description: 'Page number of the paginated list.'
+          schema:
+            type: integer
+            minimum: 1
+      responses:
+        '200':
+          description: 'Ok. Show the comments feed UI'
+        '403':
+          description: 'The authenticated user is not the creator.'
+        '404':
+          description: 'Creator not found, or the filter campaign does not belong to them.'
+
+  /users/{id}/updates:
+    get:
+      operationId: R415
+      summary: 'R415: View Participating Campaign Updates'
+      description: 'Show the updates of every campaign the authenticated user participates in, optionally filtered by one of those campaigns. Access: USR, OWN'
+      tags:
+        - 'M04: Community Interactions'
+      parameters:
+        - in: path
+          name: id
+          description: 'Identifier of the user.'
+          schema:
+            type: integer
+          required: true
+        - in: query
+          name: campaign
+          description: 'Restrict the feed to one of the campaigns the user participates in.'
+          schema:
+            type: integer
+        - in: query
+          name: page
+          description: 'Page number of the paginated list.'
+          schema:
+            type: integer
+            minimum: 1
+      responses:
+        '200':
+          description: 'Ok. Show the participating updates feed UI'
+        '403':
+          description: 'The authenticated user is not the owner of the feed.'
+        '404':
+          description: 'User not found, or the filter campaign is not one the user participates in.'
+
+  /campaigns/{id}/reports:
+    post:
+      operationId: R416
+      summary: 'R416: Report Campaign'
+      description: 'Submits a moderation report for a publicly visible campaign and notifies the active administrators. Access: USR'
+      tags:
+        - 'M04: Community Interactions'
+      parameters:
+        - in: path
+          name: id
+          description: 'Identifier of the campaign.'
+          schema:
+            type: integer
+          required: true
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                reason:
+                  type: string
+                  minLength: 10
+                  maxLength: 500
+              required:
+                - reason
+      responses:
+        '201':
+          description: 'Created. Return the submitted report as JSON.'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  report:
+                    type: object
+                    properties:
+                      id:
+                        type: integer
+                      reason:
+                        type: string
+                      status:
+                        type: string
+                      date:
+                        type: string
+                        format: date-time
+                      campaign_id:
+                        type: integer
+        '302':
+          description: 'Redirect to the campaign details page after processing the report.'
+          headers:
+            Location:
+              schema:
+                type: string
+              examples:
+                302Success:
+                  description: 'Report submitted.'
+                  value: '/campaigns/{id}'
+                302Error:
+                  description: 'Invalid report or a pending report already exists.'
+                  value: '/campaigns/{id}'
+        '403':
+          description: 'The authenticated user cannot report this campaign (for example, its own campaign).'
+        '404':
+          description: 'Campaign not found.'
+        '422':
+          description: 'Invalid report data (JSON request).'
+
+  /appeal:
+    get:
+      operationId: R115
+      summary: 'R115: Suspension Appeal Form'
+      description: 'Show the public form used to appeal a suspended or banned account. Access: PUB'
+      tags:
+        - 'M01: Authentication and Individual Profile'
+      responses:
+        '200':
+          description: 'Ok. Show the appeal form UI'
+    post:
+      operationId: R116
+      summary: 'R116: Suspension Appeal Action'
+      description: 'Accepts an appeal without disclosing whether the e-mail belongs to an eligible account. Access: PUB'
+      tags:
+        - 'M01: Authentication and Individual Profile'
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                email:
+                  type: string
+                  format: email
+                message:
+                  type: string
+                  minLength: 10
+                  maxLength: 2000
+              required:
+                - email
+                - message
+      responses:
+        '302':
+          description: 'Always redirects to the appeal form with a generic confirmation.'
+          headers:
+            Location:
+              schema:
+                type: string
+              examples:
+                302Success:
+                  description: 'Appeal processed.'
+                  value: '/appeal'
+
+  /admin/appeals:
+    get:
+      operationId: R511
+      summary: 'R511: Manage Suspension Appeals'
+      description: 'Show the account appeals submitted by suspended or banned users, optionally filtered by status. Access: ADM'
+      tags:
+        - 'M05: Administration and Static Pages'
+      parameters:
+        - in: query
+          name: status
+          description: 'Appeal status filter.'
+          schema:
+            type: string
+            enum:
+              - pending
+              - accepted
+              - rejected
+        - in: query
+          name: page
+          description: 'Page number of the paginated list.'
+          schema:
+            type: integer
+            minimum: 1
+      responses:
+        '200':
+          description: 'Ok. Show the manage appeals UI'
+        '403':
+          description: 'The authenticated user is not an administrator.'
+
+  /admin/appeals/{id}/review:
+    post:
+      operationId: R512
+      summary: 'R512: Review Suspension Appeal'
+      description: 'Accepts or rejects a pending account appeal. Accepting restores the account to active. Access: ADM'
+      tags:
+        - 'M05: Administration and Static Pages'
+      parameters:
+        - in: path
+          name: id
+          description: 'Identifier of the appeal.'
+          schema:
+            type: integer
+          required: true
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                status:
+                  type: string
+                  enum:
+                    - accepted
+                    - rejected
+                decision_reason:
+                  type: string
+                  maxLength: 500
+              required:
+                - status
+      responses:
+        '302':
+          description: 'Redirect to the manage appeals page after reviewing the appeal.'
+          headers:
+            Location:
+              schema:
+                type: string
+              examples:
+                302Success:
+                  description: 'Appeal reviewed.'
+                  value: '/admin/appeals'
+                302Error:
+                  description: 'The appeal was already reviewed or the data is invalid.'
+                  value: '/admin/appeals'
+        '403':
+          description: 'The authenticated user is not an administrator.'
+        '404':
+          description: 'Appeal not found.'
+
+  /admin/users:
+    get:
+      operationId: R513
+      summary: 'R513: Manage User Accounts'
+      description: 'Search user accounts by name or e-mail and filter them by status and role. Access: ADM'
+      tags:
+        - 'M05: Administration and Static Pages'
+      parameters:
+        - in: query
+          name: q
+          description: 'Keyword matched against the name and e-mail.'
+          schema:
+            type: string
+        - in: query
+          name: status
+          description: 'Account status filter.'
+          schema:
+            type: string
+            enum:
+              - active
+              - suspended
+              - banned
+        - in: query
+          name: role
+          description: 'Account role filter.'
+          schema:
+            type: string
+            enum:
+              - admin
+              - user
+        - in: query
+          name: page
+          description: 'Page number of the paginated list.'
+          schema:
+            type: integer
+            minimum: 1
+      responses:
+        '200':
+          description: 'Ok. Show the manage users UI'
+        '403':
+          description: 'The authenticated user is not an administrator.'
+    post:
+      operationId: R515
+      summary: 'R515: Create User Account Action'
+      description: 'Creates a user account (optionally as a full administrator) with a hashed password. Access: ADM'
+      tags:
+        - 'M05: Administration and Static Pages'
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                email:
+                  type: string
+                  format: email
+                contact_details:
+                  type: string
+                  nullable: true
+                status:
+                  type: string
+                  enum:
+                    - active
+                    - suspended
+                    - banned
+                password:
+                  type: string
+                  format: password
+                password_confirmation:
+                  type: string
+                  format: password
+                is_admin:
+                  type: boolean
+              required:
+                - name
+                - email
+                - status
+                - password
+                - password_confirmation
+      responses:
+        '302':
+          description: 'Redirect to the new account page after creation.'
+          headers:
+            Location:
+              schema:
+                type: string
+              examples:
+                302Success:
+                  description: 'Account created.'
+                  value: '/admin/users/{id}'
+                302Error:
+                  description: 'Invalid account data.'
+                  value: '/admin/users/create'
+        '403':
+          description: 'The authenticated user is not an administrator.'
+
+  /admin/users/create:
+    get:
+      operationId: R514
+      summary: 'R514: Create User Account Form'
+      description: 'Show the form used to create a user account. Access: ADM'
+      tags:
+        - 'M05: Administration and Static Pages'
+      responses:
+        '200':
+          description: 'Ok. Show the create user form UI'
+        '403':
+          description: 'The authenticated user is not an administrator.'
+
+  /admin/users/{id}:
+    get:
+      operationId: R516
+      summary: 'R516: View User Account'
+      description: 'Show a user account and its activity counters. Access: ADM'
+      tags:
+        - 'M05: Administration and Static Pages'
+      parameters:
+        - in: path
+          name: id
+          description: 'Identifier of the user.'
+          schema:
+            type: integer
+          required: true
+      responses:
+        '200':
+          description: 'Ok. Show the user account UI'
+        '403':
+          description: 'The authenticated user is not an administrator.'
+        '404':
+          description: 'User not found.'
+    put:
+      operationId: R518
+      summary: 'R518: Edit User Account Action'
+      description: 'Updates a user account, optionally resetting its password or changing its role. Access: ADM'
+      tags:
+        - 'M05: Administration and Static Pages'
+      parameters:
+        - in: path
+          name: id
+          description: 'Identifier of the user.'
+          schema:
+            type: integer
+          required: true
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                email:
+                  type: string
+                  format: email
+                contact_details:
+                  type: string
+                  nullable: true
+                status:
+                  type: string
+                  enum:
+                    - active
+                    - suspended
+                    - banned
+                password:
+                  type: string
+                  format: password
+                  nullable: true
+                password_confirmation:
+                  type: string
+                  format: password
+                  nullable: true
+                is_admin:
+                  type: boolean
+              required:
+                - name
+                - email
+                - status
+      responses:
+        '302':
+          description: 'Redirect to the account page after the update.'
+          headers:
+            Location:
+              schema:
+                type: string
+              examples:
+                302Success:
+                  description: 'Account updated.'
+                  value: '/admin/users/{id}'
+                302Error:
+                  description: 'Invalid data or a guard rule was violated.'
+                  value: '/admin/users/{id}/edit'
+        '403':
+          description: 'The authenticated user is not an administrator.'
+        '404':
+          description: 'User not found.'
+    delete:
+      operationId: R521
+      summary: 'R521: Delete User Account'
+      description: 'Permanently deletes a user account, anonymising the content it shared. Access: ADM'
+      tags:
+        - 'M05: Administration and Static Pages'
+      parameters:
+        - in: path
+          name: id
+          description: 'Identifier of the user.'
+          schema:
+            type: integer
+          required: true
+      responses:
+        '302':
+          description: 'Redirect to the account list after the deletion.'
+          headers:
+            Location:
+              schema:
+                type: string
+              examples:
+                302Success:
+                  description: 'Account deleted.'
+                  value: '/admin/users'
+                302Error:
+                  description: 'The account cannot be deleted.'
+                  value: '/admin/users/{id}'
+        '403':
+          description: 'The authenticated user is not an administrator.'
+        '404':
+          description: 'User not found.'
+
+  /admin/users/{id}/edit:
+    get:
+      operationId: R517
+      summary: 'R517: Edit User Account Form'
+      description: 'Show the form used to edit a user account. Access: ADM'
+      tags:
+        - 'M05: Administration and Static Pages'
+      parameters:
+        - in: path
+          name: id
+          description: 'Identifier of the user.'
+          schema:
+            type: integer
+          required: true
+      responses:
+        '200':
+          description: 'Ok. Show the edit user form UI'
+        '403':
+          description: 'The authenticated user is not an administrator.'
+        '404':
+          description: 'User not found.'
+
+  /admin/users/{id}/block:
+    post:
+      operationId: R519
+      summary: 'R519: Suspend User Account'
+      description: 'Suspends a user account so it can no longer sign in. Access: ADM'
+      tags:
+        - 'M05: Administration and Static Pages'
+      parameters:
+        - in: path
+          name: id
+          description: 'Identifier of the user.'
+          schema:
+            type: integer
+          required: true
+      responses:
+        '302':
+          description: 'Redirect to the account page after suspending it.'
+          headers:
+            Location:
+              schema:
+                type: string
+              examples:
+                302Success:
+                  description: 'Account suspended.'
+                  value: '/admin/users/{id}'
+                302Error:
+                  description: 'The account cannot be suspended (for example, the acting administrator itself).'
+                  value: '/admin/users/{id}'
+        '403':
+          description: 'The authenticated user is not an administrator.'
+        '404':
+          description: 'User not found.'
+
+  /admin/users/{id}/unblock:
+    post:
+      operationId: R520
+      summary: 'R520: Reactivate User Account'
+      description: 'Sets a suspended or banned account back to active. Access: ADM'
+      tags:
+        - 'M05: Administration and Static Pages'
+      parameters:
+        - in: path
+          name: id
+          description: 'Identifier of the user.'
+          schema:
+            type: integer
+          required: true
+      responses:
+        '302':
+          description: 'Redirect to the account page after reactivating it.'
+          headers:
+            Location:
+              schema:
+                type: string
+        '403':
+          description: 'The authenticated user is not an administrator.'
+        '404':
+          description: 'User not found.'
+
+  /admin/categories:
+    get:
+      operationId: R522
+      summary: 'R522: Manage Campaign Categories'
+      description: 'List the campaign categories with their campaign counts. Access: ADM'
+      tags:
+        - 'M05: Administration and Static Pages'
+      parameters:
+        - in: query
+          name: page
+          description: 'Page number of the paginated list.'
+          schema:
+            type: integer
+            minimum: 1
+      responses:
+        '200':
+          description: 'Ok. Show the manage categories UI'
+        '403':
+          description: 'The authenticated user is not an administrator.'
+    post:
+      operationId: R523
+      summary: 'R523: Create Category Action'
+      description: 'Creates a campaign category with a unique name. Access: ADM'
+      tags:
+        - 'M05: Administration and Static Pages'
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                  maxLength: 80
+                description:
+                  type: string
+                  maxLength: 500
+                  nullable: true
+              required:
+                - name
+      responses:
+        '302':
+          description: 'Redirect to the category list after creating it.'
+          headers:
+            Location:
+              schema:
+                type: string
+              examples:
+                302Success:
+                  description: 'Category created.'
+                  value: '/admin/categories'
+                302Error:
+                  description: 'Invalid data or a duplicate name.'
+                  value: '/admin/categories/create'
+        '403':
+          description: 'The authenticated user is not an administrator.'
+
+  /admin/categories/create:
+    get:
+      operationId: R524
+      summary: 'R524: Create Category Form'
+      description: 'Show the form used to create a campaign category. Access: ADM'
+      tags:
+        - 'M05: Administration and Static Pages'
+      responses:
+        '200':
+          description: 'Ok. Show the create category form UI'
+        '403':
+          description: 'The authenticated user is not an administrator.'
+
+  /admin/categories/{id}/edit:
+    get:
+      operationId: R525
+      summary: 'R525: Edit Category Form'
+      description: 'Show the form used to edit a campaign category. Access: ADM'
+      tags:
+        - 'M05: Administration and Static Pages'
+      parameters:
+        - in: path
+          name: id
+          description: 'Identifier of the category.'
+          schema:
+            type: integer
+          required: true
+      responses:
+        '200':
+          description: 'Ok. Show the edit category form UI'
+        '403':
+          description: 'The authenticated user is not an administrator.'
+        '404':
+          description: 'Category not found.'
+  /admin/categories/{id}:
+    put:
+      operationId: R526
+      summary: 'R526: Edit Category Action'
+      description: 'Updates a campaign category. Access: ADM'
+      tags:
+        - 'M05: Administration and Static Pages'
+      parameters:
+        - in: path
+          name: id
+          description: 'Identifier of the category.'
+          schema:
+            type: integer
+          required: true
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                  maxLength: 80
+                description:
+                  type: string
+                  maxLength: 500
+                  nullable: true
+              required:
+                - name
+      responses:
+        '302':
+          description: 'Redirect to the category list after the update.'
+          headers:
+            Location:
+              schema:
+                type: string
+        '403':
+          description: 'The authenticated user is not an administrator.'
+        '404':
+          description: 'Category not found.'
+    delete:
+      operationId: R527
+      summary: 'R527: Delete Category Action'
+      description: 'Deletes a campaign category that is not used by any campaign. Access: ADM'
+      tags:
+        - 'M05: Administration and Static Pages'
+      parameters:
+        - in: path
+          name: id
+          description: 'Identifier of the category.'
+          schema:
+            type: integer
+          required: true
+      responses:
+        '302':
+          description: 'Redirect to the category list after the deletion.'
+          headers:
+            Location:
+              schema:
+                type: string
+              examples:
+                302Success:
+                  description: 'Category deleted.'
+                  value: '/admin/categories'
+                302Error:
+                  description: 'The category is still used by campaigns.'
+                  value: '/admin/categories'
+        '403':
+          description: 'The authenticated user is not an administrator.'
+        '404':
+          description: 'Category not found.'
+
+  /forgot-password:
+    get:
+      operationId: R111
+      summary: 'R111: Password Recovery Form'
+      description: 'Show the form used to request a password reset link. Access: PUB'
+      tags:
+        - 'M01: Authentication and Individual Profile'
+      responses:
+        '200':
+          description: 'Ok. Show the password recovery form UI'
+    post:
+      operationId: R112
+      summary: 'R112: Password Recovery Action'
+      description: 'Sends a reset link when the e-mail belongs to an account, with an identical response in every case. Access: PUB'
+      tags:
+        - 'M01: Authentication and Individual Profile'
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                email:
+                  type: string
+                  format: email
+              required:
+                - email
+      responses:
+        '302':
+          description: 'Redirect back to the form with a generic status message.'
+          headers:
+            Location:
+              schema:
+                type: string
+              examples:
+                302Success:
+                  description: 'Reset link requested.'
+                  value: '/forgot-password'
+
+  /reset-password/{token}:
+    get:
+      operationId: R113
+      summary: 'R113: Password Reset Form'
+      description: 'Show the form used to choose a new password from a valid reset token. Access: PUB'
+      tags:
+        - 'M01: Authentication and Individual Profile'
+      parameters:
+        - in: path
+          name: token
+          description: 'Password reset token sent by e-mail.'
+          schema:
+            type: string
+          required: true
+        - in: query
+          name: email
+          description: 'E-mail address the reset link was sent to.'
+          schema:
+            type: string
+            format: email
+      responses:
+        '200':
+          description: 'Ok. Show the password reset form UI'
+
+  /reset-password:
+    post:
+      operationId: R114
+      summary: 'R114: Password Reset Action'
+      description: 'Validates the reset token and stores the new password. Access: PUB'
+      tags:
+        - 'M01: Authentication and Individual Profile'
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                token:
+                  type: string
+                email:
+                  type: string
+                  format: email
+                password:
+                  type: string
+                  format: password
+                  minLength: 8
+                password_confirmation:
+                  type: string
+                  format: password
+              required:
+                - token
+                - email
+                - password
+                - password_confirmation
+      responses:
+        '302':
+          description: 'Redirect to the login page with a status message, or back to the form on failure.'
+          headers:
+            Location:
+              schema:
+                type: string
+              examples:
+                302Success:
+                  description: 'Password reset.'
+                  value: '/login'
+                302Error:
+                  description: 'Invalid or expired token.'
+                  value: '/reset-password/{token}?email='
+
+  /campaigns/{id}/media:
+    get:
+      operationId: R309
+      summary: 'R309: Manage Campaign Media'
+      description: 'Show the campaign media management page to the active campaign creator. Access: USR, OWN'
+      tags:
+        - 'M03: Campaign Management'
+      parameters:
+        - in: path
+          name: id
+          description: 'Identifier of the campaign.'
+          schema:
+            type: integer
+          required: true
+      responses:
+        '200':
+          description: 'Ok. Show the campaign media management UI.'
+        '302':
+          description: 'Redirect to the campaign page when the campaign is archived or suspended.'
+          headers:
+            Location:
+              schema:
+                type: string
+        '403':
+          description: 'The authenticated user is not the creator of the campaign.'
+        '404':
+          description: 'Campaign not found.'
+    post:
+      operationId: R310
+      summary: 'R310: Add Campaign Media Action'
+      description: 'Validate and attach a new uploaded file or external URL to an active campaign. Access: USR, OWN'
+      tags:
+        - 'M03: Campaign Management'
+      parameters:
+        - in: path
+          name: id
+          description: 'Identifier of the campaign.'
+          schema:
+            type: integer
+          required: true
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                media_type:
+                  type: string
+                  enum:
+                    - image
+                    - video
+                    - file
+                media_file:
+                  type: string
+                  format: binary
+                media_url:
+                  type: string
+                  format: uri
+              required:
+                - media_type
+      responses:
+        '302':
+          description: 'Redirect back to the media management page with a success or validation error message.'
+          headers:
+            Location:
+              schema:
+                type: string
+        '403':
+          description: 'The authenticated user is not the creator of the campaign.'
+        '404':
+          description: 'Campaign not found.'
+
+  /campaigns/{id}/media/{mediaId}:
+    delete:
+      operationId: R311
+      summary: 'R311: Delete Campaign Media Action'
+      description: 'Remove a media item from an active campaign and delete any locally stored file. Access: USR, OWN'
+      tags:
+        - 'M03: Campaign Management'
+      parameters:
+        - in: path
+          name: id
+          description: 'Identifier of the campaign.'
+          schema:
+            type: integer
+          required: true
+        - in: path
+          name: mediaId
+          description: 'Identifier of the media item.'
+          schema:
+            type: integer
+          required: true
+      responses:
+        '302':
+          description: 'Redirect back to the media management page after removing the media item.'
+          headers:
+            Location:
+              schema:
+                type: string
+        '403':
+          description: 'The authenticated user is not allowed to delete this media item.'
+        '404':
+          description: 'Campaign or media item not found.'
+
+  /users/{id}/campaigns/contributions:
+    get:
+      operationId: R312
+      summary: 'R312: View Contributions to Own Campaigns'
+      description: 'List contributions received across the authenticated creator''s campaigns, optionally filtered by campaign, type and validity. Access: USR, OWN'
+      tags:
+        - 'M03: Campaign Management'
+      parameters:
+        - in: path
+          name: id
+          description: 'Identifier of the creator user.'
+          schema:
+            type: integer
+          required: true
+        - in: query
+          name: campaign
+          description: 'Filter by one of the creator''s campaigns.'
+          schema:
+            type: integer
+        - in: query
+          name: type
+          description: 'Contribution type filter.'
+          schema:
+            type: string
+            enum:
+              - monetary
+              - non_monetary
+        - in: query
+          name: validity
+          description: 'Whether the contributions are still valid.'
+          schema:
+            type: string
+            enum:
+              - valid
+              - invalid
+        - in: query
+          name: page
+          description: 'Page number of the paginated list.'
+          schema:
+            type: integer
+            minimum: 1
+      responses:
+        '200':
+          description: 'Ok. Show the creator''s campaign contributions UI.'
+        '403':
+          description: 'The authenticated user is not the requested creator.'
+        '404':
+          description: 'User or selected campaign not found.'
+
+  /contributions/{id}/visibility:
+    post:
+      operationId: R417
+      summary: 'R417: Toggle Contribution Visibility Action'
+      description: 'Update whether the owner''s identity is publicly visible or anonymous for a valid contribution. Access: USR, OWN'
+      tags:
+        - 'M04: Community Interactions'
+      parameters:
+        - in: path
+          name: id
+          description: 'Identifier of the contribution.'
+          schema:
+            type: integer
+          required: true
+      requestBody:
+        required: false
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                visibility:
+                  type: string
+                  enum:
+                    - public
+                    - anonymous
+      responses:
+        '302':
+          description: 'Redirect back with a confirmation or error message.'
+          headers:
+            Location:
+              schema:
+                type: string
+        '403':
+          description: 'The authenticated user is not the owner of the contribution.'
+        '404':
+          description: 'Contribution not found.'
+
+  /campaigns/{id}/collaborators:
+    get:
+      operationId: R315
+      summary: 'R315: Manage Campaign Collaborators'
+      description: 'Show the collaborators management page to the primary campaign creator. Access: USR, OWN'
+      tags:
+        - 'M03: Campaign Management'
+      parameters:
+        - in: path
+          name: id
+          description: 'Identifier of the campaign.'
+          schema:
+            type: integer
+          required: true
+      responses:
+        '200':
+          description: 'Ok. Show the campaign collaborators UI.'
+        '403':
+          description: 'The authenticated user is not the primary campaign creator.'
+        '404':
+          description: 'Campaign not found.'
+    post:
+      operationId: R316
+      summary: 'R316: Add Campaign Collaborator Action'
+      description: 'Invite an active registered user by e-mail to collaborate on a campaign. Access: USR, OWN'
+      tags:
+        - 'M03: Campaign Management'
+      parameters:
+        - in: path
+          name: id
+          description: 'Identifier of the campaign.'
+          schema:
+            type: integer
+          required: true
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                email:
+                  type: string
+                  format: email
+              required:
+                - email
+      responses:
+        '302':
+          description: 'Redirect back to the collaborators page with a status or validation message.'
+          headers:
+            Location:
+              schema:
+                type: string
+        '403':
+          description: 'The authenticated user is not the primary campaign creator.'
+        '404':
+          description: 'Campaign not found.'
+
+  /campaigns/{id}/collaborators/{userId}:
+    delete:
+      operationId: R317
+      summary: 'R317: Remove Campaign Collaborator Action'
+      description: 'Remove a collaborator from a campaign. Access: USR, OWN'
+      tags:
+        - 'M03: Campaign Management'
+      parameters:
+        - in: path
+          name: id
+          description: 'Identifier of the campaign.'
+          schema:
+            type: integer
+          required: true
+        - in: path
+          name: userId
+          description: 'Identifier of the collaborator user.'
+          schema:
+            type: integer
+          required: true
+      responses:
+        '302':
+          description: 'Redirect back to the collaborators page after removing the collaborator.'
+          headers:
+            Location:
+              schema:
+                type: string
+        '403':
+          description: 'The authenticated user is not the primary campaign creator.'
+        '404':
+          description: 'Campaign or collaborator not found.'
+
+  /campaigns/{id}/opening-fee:
+    get:
+      operationId: R313
+      summary: 'R313: Campaign Opening Fee Page'
+      description: 'Show the calculated opening fee and payment confirmation form for a campaign owned by the authenticated creator. Access: USR, OWN'
+      tags:
+        - 'M03: Campaign Management'
+      parameters:
+        - in: path
+          name: id
+          description: 'Identifier of the campaign.'
+          schema:
+            type: integer
+          required: true
+      responses:
+        '200':
+          description: 'Ok. Show the opening fee payment UI.'
+        '302':
+          description: 'Redirect to the campaign page when the campaign is suspended.'
+          headers:
+            Location:
+              schema:
+                type: string
+        '403':
+          description: 'The authenticated user is not the campaign creator.'
+        '404':
+          description: 'Campaign not found.'
+    post:
+      operationId: R314
+      summary: 'R314: Pay Campaign Opening Fee Action'
+      description: 'Confirm opening fee payment and activate an unpaid campaign. Access: USR, OWN'
+      tags:
+        - 'M03: Campaign Management'
+      parameters:
+        - in: path
+          name: id
+          description: 'Identifier of the campaign.'
+          schema:
+            type: integer
+          required: true
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                confirm_opening_fee:
+                  type: boolean
+              required:
+                - confirm_opening_fee
+      responses:
+        '302':
+          description: 'Redirect to the campaign page after activating it, or back to the opening fee page on validation error.'
+          headers:
+            Location:
+              schema:
+                type: string
+        '403':
+          description: 'The authenticated user is not the campaign creator.'
+        '404':
+          description: 'Campaign not found.'
+
+components:
+  schemas:
+    CampaignStatus:
+      type: string
+      enum:
+        - active
+        - successful
+        - unsuccessful
+        - archived
+        - suspended
+
+    SearchMode:
+      type: string
+      enum:
+        - fulltext
+        - exact
+        - advanced
+
+    ContributionType:
+      type: string
+      enum:
+        - like
+        - socialSupport
+
+    UserSummary:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+
+    Category:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        description:
+          type: string
+          nullable: true
+
+    CampaignSummary:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        cover_url:
+          type: string
+          format: uri
+          nullable: true
+        description:
+          type: string
+        goal:
+          type: number
+          format: double
+        deadline:
+          type: string
+          format: date-time
+        deadline_label:
+          type: string
+          description: Human-readable campaign deadline in Europe/Lisbon.
+        status:
+          $ref: '#/components/schemas/CampaignStatus'
+        created_at:
+          type: string
+          format: date-time
+        category:
+          $ref: '#/components/schemas/Category'
+        owner:
+          $ref: '#/components/schemas/UserSummary'
+        raised:
+          type: number
+          format: double
+        backers:
+          type: integer
+        updates_count:
+          type: integer
+
+    Comment:
+      type: object
+      properties:
+        id:
+          type: integer
+        content:
+          type: string
+        date:
+          type: string
+          format: date-time
+        author:
+          $ref: '#/components/schemas/UserSummary'
+
+    Contribution:
+      type: object
+      properties:
+        id:
+          type: integer
+        date:
+          type: string
+          format: date-time
+        amount:
+          type: number
+          format: double
+          nullable: true
+        type:
+          $ref: '#/components/schemas/ContributionType'
+        is_anonymous:
+          type: boolean
+        user:
+          allOf:
+            - $ref: '#/components/schemas/UserSummary'
+          description: 'Omitted for anonymous contributions.'
+
+    Error:
+      type: object
+      properties:
+        message:
+          type: string
+      required:
+        - message
+
+    NotificationType:
+      type: string
+      enum:
+        - campaignUpdate
+        - campaignStatus
+        - contribution
+        - comment
+        - report
+
+    Notification:
+      type: object
+      properties:
+        id:
+          type: integer
+        type:
+          $ref: '#/components/schemas/NotificationType'
+        type_label:
+          type: string
+        message:
+          type: string
+        is_read:
+          type: boolean
+        date:
+          type: string
+          format: date-time
+        campaign_id:
+          type: integer
+          nullable: true
+        campaign_title:
+          type: string
+          nullable: true
+        url:
+          type: string
+          nullable: true
+          description: 'Safe destination URL for the recipient; null when the campaign is not visible to them.'
+
+    CampaignUpdate:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        content:
+          type: string
+        date:
+          type: string
+          format: date-time
+        campaign:
+          $ref: '#/components/schemas/CampaignSummary'

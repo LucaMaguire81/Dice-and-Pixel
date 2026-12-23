@@ -1,0 +1,6 @@
+# Local development URLs used in the setup instructions.
+^https?://localhost
+^https?://127\.0\.0\.1
+
+# The group's private GitLab instance (attribution links only).
+gitlab\.up\.pt
