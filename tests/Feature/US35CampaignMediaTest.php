@@ -2,6 +2,8 @@
 
 namespace Tests\Feature;
 
+use App\Models\Campaign;
+use App\Models\Category;
 use App\Models\Media;
 use App\Models\User;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
@@ -398,6 +400,7 @@ class US35CampaignMediaTest extends TestCase
             'url' => 'https://vimeo.com/123456789',
         ]);
     }
+
     /**
      * US35: only http(s) URLs are accepted, and array inputs fail validation
      * rather than raising a 500 from a string cast.
@@ -474,11 +477,11 @@ class US35CampaignMediaTest extends TestCase
         Storage::fake('public');
 
         $creator = User::findOrFail(2);
-        $category = \App\Models\Category::firstOrFail();
+        $category = Category::firstOrFail();
 
         // A campaign without contributions is deleted permanently, which is the
         // path that drops the media rows and must drop the files with them.
-        $campaign = \App\Models\Campaign::create([
+        $campaign = Campaign::create([
             'title' => 'US35 Media Teardown Campaign',
             'description' => 'Temporary campaign used to verify media cleanup on deletion.',
             'goal' => 1000.00,

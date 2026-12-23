@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Http\Controllers\CampaignSearchController;
 use App\Models\Campaign;
 use App\Models\Category;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
@@ -200,9 +201,9 @@ class US18SearchCampaignsTest extends TestCase
      */
     public function test_api_campaigns_rejects_excessive_search_and_goal_bounds(): void
     {
-        $tooLongQ = str_repeat('a', \App\Http\Controllers\CampaignSearchController::MAX_QUERY_LENGTH + 1);
-        $tooLongCreator = str_repeat('b', \App\Http\Controllers\CampaignSearchController::MAX_CREATOR_LENGTH + 1);
-        $excessiveGoal = \App\Models\Campaign::MAX_GOAL + 1;
+        $tooLongQ = str_repeat('a', CampaignSearchController::MAX_QUERY_LENGTH + 1);
+        $tooLongCreator = str_repeat('b', CampaignSearchController::MAX_CREATOR_LENGTH + 1);
+        $excessiveGoal = Campaign::MAX_GOAL + 1;
 
         $response = $this->getJson(
             "/api/campaigns?q={$tooLongQ}&creator={$tooLongCreator}&min_goal={$excessiveGoal}&max_goal={$excessiveGoal}"

@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Http\Controllers\AdminController;
 use App\Models\Campaign;
 use App\Models\Category;
 use App\Models\User;
@@ -318,7 +319,7 @@ class US41ModerateCampaignsTest extends TestCase
 
         $response = $this->actingAs($admin)->put('/admin/campaigns/1/status', [
             'status' => 'suspended',
-            'reason' => str_repeat('a', \App\Http\Controllers\AdminController::MAX_MODERATION_REASON_LENGTH + 1),
+            'reason' => str_repeat('a', AdminController::MAX_MODERATION_REASON_LENGTH + 1),
         ]);
 
         $response->assertSessionHasErrors(['reason']);

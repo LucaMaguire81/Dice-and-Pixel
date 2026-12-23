@@ -7,6 +7,7 @@ use App\Models\Media;
 use App\Support\FormGuidance;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
@@ -152,7 +153,7 @@ class CampaignMediaController extends Controller
      * US35: Build a readable, sanitised and unique filename for a stored upload,
      * so the gallery shows something recognisable instead of a random hash.
      */
-    private function storedFileName(\Illuminate\Http\UploadedFile $file): string
+    private function storedFileName(UploadedFile $file): string
     {
         $base = Str::slug(pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME));
         $base = $base !== '' ? Str::limit($base, 60, '') : 'media';

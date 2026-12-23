@@ -136,6 +136,7 @@ final class ScheduledCampaignEmails
 
                 if ($mail === null) {
                     $this->finish($delivery, ['cancelled_at' => now()]);
+
                     continue;
                 }
 

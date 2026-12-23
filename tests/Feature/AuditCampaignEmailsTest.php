@@ -5,9 +5,11 @@ namespace Tests\Feature;
 use App\Mail\ScheduledCampaignMail;
 use App\Models\Campaign;
 use App\Models\User;
+use Carbon\Carbon;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Schedule;
 use Tests\TestCase;
 
 class AuditCampaignEmailsTest extends TestCase
@@ -83,13 +85,13 @@ class AuditCampaignEmailsTest extends TestCase
 
     public function test_digest_schedule_allows_only_the_first_three_lisbon_mornings(): void
     {
-        $event = collect(\Illuminate\Support\Facades\Schedule::events())->first(
+        $event = collect(Schedule::events())->first(
             fn ($event) => str_contains($event->command, 'campaigns:queue-monthly-digests')
         );
         $this->assertNotNull($event);
         foreach (['01' => '09', '07' => '08'] as $month => $utcHour) {
             foreach ([1, 2, 3, 4, 20] as $day) {
-                $this->travelTo(\Carbon\Carbon::create(2027, $month, $day, $utcHour, 0, 0, 'UTC'));
+                $this->travelTo(Carbon::create(2027, $month, $day, $utcHour, 0, 0, 'UTC'));
                 $this->assertSame($day <= 3, $event->isDue(app()));
                 $this->travel(1)->minute();
                 $this->assertFalse($event->isDue(app()));
@@ -99,7 +101,7 @@ class AuditCampaignEmailsTest extends TestCase
 
     public function test_first_january_digest_covers_december_and_skips_inactive_accounts(): void
     {
-        $this->travelTo(\Carbon\Carbon::parse('2027-01-01 09:00:00', Campaign::DEADLINE_TIMEZONE));
+        $this->travelTo(Carbon::parse('2027-01-01 09:00:00', Campaign::DEADLINE_TIMEZONE));
         Mail::fake();
         DB::table('campaign_update')->insert([
             'campaign_id' => 1,
@@ -122,7 +124,7 @@ class AuditCampaignEmailsTest extends TestCase
     public function test_month_end_result_and_owner_email_use_the_last_lisbon_support_day(): void
     {
         Mail::fake();
-        $this->travelTo(\Carbon\Carbon::parse('2027-07-01 09:00:00', Campaign::DEADLINE_TIMEZONE));
+        $this->travelTo(Carbon::parse('2027-07-01 09:00:00', Campaign::DEADLINE_TIMEZONE));
         $closure = $this->closure();
         DB::table('campaign_closure')->where('id', $closure)->update([
             'deadline' => Campaign::deadlineForDay('2027-06-30'),
@@ -139,7 +141,7 @@ class AuditCampaignEmailsTest extends TestCase
             && str_contains($mail->headline, 'June 2027')
             && str_contains($mail->render(), 'Campaign closed this month · Unsuccessful'));
 
-        $this->travelTo(\Carbon\Carbon::parse('2027-08-01 09:00:00', Campaign::DEADLINE_TIMEZONE));
+        $this->travelTo(Carbon::parse('2027-08-01 09:00:00', Campaign::DEADLINE_TIMEZONE));
         $this->artisan('campaigns:queue-monthly-digests')->assertExitCode(0);
         $this->assertDatabaseMissing('campaign_email_delivery', ['recipient_id' => 4, 'period_start' => '2027-07-01']);
     }
@@ -147,7 +149,7 @@ class AuditCampaignEmailsTest extends TestCase
     public function test_only_activity_during_the_follow_is_summarised_including_non_monetary_support(): void
     {
         Mail::fake();
-        $this->travelTo(\Carbon\Carbon::parse('2027-07-01 09:00:00', Campaign::DEADLINE_TIMEZONE));
+        $this->travelTo(Carbon::parse('2027-07-01 09:00:00', Campaign::DEADLINE_TIMEZONE));
         DB::table('follow')->where('user_id', 4)->delete();
         DB::table('follow')->insert(['campaign_id' => 1, 'user_id' => 4, 'followed_at' => '2027-06-15']);
         DB::table('campaign_update')->insert([

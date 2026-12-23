@@ -16,7 +16,6 @@ Artisan::command('campaigns:close-due', function (): void {
 // Each Lisbon midnight is covered, as are legacy deadlines and missed runs.
 Schedule::command('campaigns:close-due')->everyMinute()->withoutOverlapping(10);
 
-
 Artisan::command('campaigns:queue-closure-emails', function (): void {
     app(ScheduledCampaignEmails::class)->queueClosures();
 })->purpose('Queue one owner email for every recorded campaign closure');

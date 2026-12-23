@@ -247,7 +247,7 @@ class ProfileController extends Controller
                 ->where('id', $user->id)
                 ->update([
                     'name' => 'Deleted user',
-                    'email' => 'deleted+' . $user->id . '@deleted.local',
+                    'email' => 'deleted+'.$user->id.'@deleted.local',
                     'photo' => null,
                     'contact_details' => null,
                     'equipped_platform_tier' => null,

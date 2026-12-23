@@ -87,6 +87,7 @@ class AjaxFiltersTest extends TestCase
         $this->actingAs($backer)->get("/users/{$backer->id}/updates?campaign=4")->assertNotFound();
         $this->actingAs($creator)->get("/users/{$backer->id}/updates?campaign=1")->assertForbidden();
     }
+
     public function test_my_contributions_visibility_links_and_ajax_responses(): void
     {
         $rui = User::findOrFail(10);
@@ -127,5 +128,4 @@ class AjaxFiltersTest extends TestCase
             ->assertSee('data-api-url=', false)
             ->assertSee('data-catalogue-reset', false);
     }
-
 }

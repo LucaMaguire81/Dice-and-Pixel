@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\AccountAppeal;
 use App\Models\User;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -56,7 +57,7 @@ class AccountAppealController extends Controller
                     'message' => trim($validated['message']),
                     'status' => 'pending',
                 ]);
-            } catch (\Illuminate\Database\UniqueConstraintViolationException) {
+            } catch (UniqueConstraintViolationException) {
                 // A concurrent request already created the pending appeal.
                 // The unique partial index keeps the invariant; still show the
                 // generic confirmation instead of leaking the duplicate.

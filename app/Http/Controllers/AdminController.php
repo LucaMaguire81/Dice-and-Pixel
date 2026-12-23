@@ -113,7 +113,7 @@ class AdminController extends Controller
         $wasSuspended = $campaign->status === 'suspended';
 
         // A campaign cannot become active before its opening fee is paid.
-        if ($status === 'active' && (!$campaign->is_opening_fee_paid || (!$campaign->isOfficialPlatform() && !$campaign->deadline?->isFuture()))) {
+        if ($status === 'active' && (! $campaign->is_opening_fee_paid || (! $campaign->isOfficialPlatform() && ! $campaign->deadline?->isFuture()))) {
             return redirect()
                 ->route('admin.campaigns.index')
                 ->withErrors(['status' => 'This campaign cannot be activated before its opening fee is paid and its deadline is in the future.']);

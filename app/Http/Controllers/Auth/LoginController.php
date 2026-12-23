@@ -1,18 +1,16 @@
 <?php
- 
+
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Support\FormGuidance;
-
-use Illuminate\Http\Request;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 class LoginController extends Controller
 {
-
     /**
      * Show the login form.
      *
@@ -42,7 +40,7 @@ class LoginController extends Controller
             'email' => ['required', 'email', 'max:'.User::MAX_EMAIL_LENGTH],
             'password' => ['required', 'string', 'max:'.User::MAX_PASSWORD_LENGTH],
         ], FormGuidance::messages(), FormGuidance::attributes());
- 
+
         // Attempt to authenticate and log in the user.
         if (Auth::attempt($credentials, $request->filled('remember'))) {
             $user = Auth::user();
@@ -65,11 +63,11 @@ class LoginController extends Controller
 
             // Regenerate the session ID to prevent session fixation attacks.
             $request->session()->regenerate();
- 
+
             // Redirect the user to their intended destination (default: home).
             return redirect()->intended(route('home'));
         }
- 
+
         // Authentication failed: return back with an error message.
         return back()->withErrors([
             'email' => 'The provided credentials do not match our records.',

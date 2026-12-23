@@ -165,6 +165,7 @@ class US36ViewOwnCampaignContributionsTest extends TestCase
         $otherProfileView->assertOk();
         $otherProfileView->assertDontSee('Contributions to my campaigns');
     }
+
     /**
      * The summary cards follow the active filters, so they never contradict the
      * rows listed underneath them.

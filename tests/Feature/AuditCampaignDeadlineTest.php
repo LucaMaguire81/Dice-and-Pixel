@@ -89,9 +89,9 @@ class AuditCampaignDeadlineTest extends TestCase
         DB::statement("SELECT set_config('app.is_admin', 'true', true)");
         DB::statement('ALTER TABLE campaign DISABLE TRIGGER campaign_deadline_guard');
         // Fixture campaigns have contributions, so bypass the edit guard only for this setup.
-        DB::statement("ALTER TABLE campaign DISABLE TRIGGER campaign_edit_guard");
+        DB::statement('ALTER TABLE campaign DISABLE TRIGGER campaign_edit_guard');
         DB::statement("UPDATE campaign SET created_at = LEAST(created_at, now() - interval '1 day'), deadline = now() WHERE id IN (1, 2, 17, ?)", [$funded->id]);
-        DB::statement("ALTER TABLE campaign ENABLE TRIGGER campaign_edit_guard");
+        DB::statement('ALTER TABLE campaign ENABLE TRIGGER campaign_edit_guard');
         DB::statement('ALTER TABLE campaign ENABLE TRIGGER campaign_deadline_guard');
 
         $this->artisan('campaigns:close-due')->assertExitCode(0);
