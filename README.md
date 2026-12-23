@@ -6,6 +6,8 @@ at FEUP (group 2644).
 
 [![CI](https://github.com/LucaMaguire81/Dice-and-Pixel/actions/workflows/ci.yml/badge.svg)](https://github.com/LucaMaguire81/Dice-and-Pixel/actions/workflows/ci.yml)
 
+![Dice & Pixel](img/hero.png)
+
 Creators publish campaigns for video games, board games, RPGs and other tabletop
 projects. Backers can discover campaigns, contribute money or non-monetary
 support, follow their favourite creators, and comment on updates. Administrators
@@ -52,6 +54,10 @@ from the database and back-end logic to the Blade views and the feature tests:
 
 The user-story table below lists the whole group's responsibilities. See
 [docs/my-contributions.md](docs/my-contributions.md) for the details.
+
+## Screenshots
+
+![Dice & Pixel screens](img/gallery.png)
 
 ## Stack
 
