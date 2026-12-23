@@ -42,7 +42,7 @@
     <div id="admin-appeals-results" aria-live="polite">
 
     <p class="dp-meta">
-        Showing {{ $appeals->firstItem() ?? 0 }}–{{ $appeals->lastItem() ?? 0 }}
+        Showing {{ $appeals->firstItem() ?? 0 }}-{{ $appeals->lastItem() ?? 0 }}
         of {{ number_format($appeals->total()) }} appeals
     </p>
 

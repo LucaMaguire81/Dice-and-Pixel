@@ -8,7 +8,7 @@ use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Tests\TestCase;
 
 /**
- * US06 — Guided forms.
+ * US06: Guided forms.
  *
  * Verifies that the main forms expose input placeholders, contextual help and
  * contextual error messages linked to the field through ARIA attributes.

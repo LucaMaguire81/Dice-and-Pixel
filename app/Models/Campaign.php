@@ -531,7 +531,7 @@ class Campaign extends Model
     }
 
     /**
-     * US17: Funding progress clamped to 0–100 for the progress bar width and for
+     * US17: Funding progress clamped to 0-100 for the progress bar width and for
      * the ARIA value (aria-valuenow must stay within aria-valuemin/aria-valuemax).
      */
     public function fundingPercentageCapped(?float $raised = null): float

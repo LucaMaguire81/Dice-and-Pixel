@@ -12,14 +12,14 @@ evidence lives, so the evaluation does not depend on searching the repository.
 | # | Item | Evidence |
 | --- | --- | --- |
 | 1.1 | Reference and name are clear | `README.md` title, subtitle and the sentence "This repository is the **A9 product artefact**" |
-| 1.2 | Goal presented in 1–2 sentences | Second paragraph of `README.md` |
+| 1.2 | Goal presented in 1-2 sentences | Second paragraph of `README.md` |
 
 ## Product information
 
 | # | Item | Evidence |
 | --- | --- | --- |
 | 2.1 | Brief product presentation | `README.md` (introduction, "Implemented modules", `docs/a9/README.md`) |
-| 2.2 | List of all user stories | `README.md` → "User stories" (US01–US52, implemented or not) |
+| 2.2 | List of all user stories | `README.md` → "User stories" (US01-US52, implemented or not) |
 | 2.3 | Team member per story | `README.md` → column "Responsible" |
 | 2.4 | Completion state per story | `README.md` → column "State" |
 | 2.5 | Revision history of A2 and A7 | [`revision-history.md`](revision-history.md) |
@@ -81,4 +81,4 @@ evidence lives, so the evaluation does not depend on searching the repository.
 | --- | --- | --- |
 | 5.1 | Usability checklist | [`usability-checklist.md`](usability-checklist.md) |
 | 5.2 | Accessibility checklist | [`accessibility-checklist.md`](accessibility-checklist.md) |
-| 5.3 | Responsive design | Bootstrap grid and utilities; reflow checked at 320–375 px in the accessibility checklist |
+| 5.3 | Responsive design | Bootstrap grid and utilities; reflow checked at 320-375 px in the accessibility checklist |

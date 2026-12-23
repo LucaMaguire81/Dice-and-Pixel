@@ -70,7 +70,7 @@
     <div id="admin-users-results" aria-live="polite">
 
     <p class="dp-meta">
-        Showing {{ $users->firstItem() ?? 0 }}–{{ $users->lastItem() ?? 0 }}
+        Showing {{ $users->firstItem() ?? 0 }}-{{ $users->lastItem() ?? 0 }}
         of {{ number_format($users->total()) }} users
     </p>
 

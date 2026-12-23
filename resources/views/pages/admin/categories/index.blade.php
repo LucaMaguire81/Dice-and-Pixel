@@ -29,7 +29,7 @@
     @endif
 
     <p class="dp-meta">
-        Showing {{ $categories->firstItem() ?? 0 }}–{{ $categories->lastItem() ?? 0 }}
+        Showing {{ $categories->firstItem() ?? 0 }}-{{ $categories->lastItem() ?? 0 }}
         of {{ number_format($categories->total()) }} categories
     </p>
 

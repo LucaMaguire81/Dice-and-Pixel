@@ -15,7 +15,7 @@ use Mockery\MockInterface;
 use Tests\TestCase;
 
 /**
- * US49 (Innovation) — Platform support donations, global/personal aesthetic milestones,
+ * US49 (Innovation): Platform support donations, global/personal aesthetic milestones,
  * embedded comments, and report blocking on the official site campaign.
  */
 class US49PlatformSupportDonationTest extends TestCase

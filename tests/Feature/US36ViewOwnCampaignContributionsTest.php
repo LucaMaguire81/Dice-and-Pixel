@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 /**
- * US36 — View contributions to own campaigns.
+ * US36: View contributions to own campaigns.
  */
 class US36ViewOwnCampaignContributionsTest extends TestCase
 {

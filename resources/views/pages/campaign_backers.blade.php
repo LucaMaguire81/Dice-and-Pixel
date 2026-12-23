@@ -85,7 +85,7 @@
 
     <div id="campaign-backers-results" aria-live="polite">
         <p class="dp-meta">
-            Showing {{ $contributions->firstItem() ?? 0 }}–{{ $contributions->lastItem() ?? 0 }}
+            Showing {{ $contributions->firstItem() ?? 0 }}-{{ $contributions->lastItem() ?? 0 }}
             of {{ number_format($contributions->total()) }}
             {{ $contributions->total() === 1 ? 'contribution' : 'contributions' }}
         </p>

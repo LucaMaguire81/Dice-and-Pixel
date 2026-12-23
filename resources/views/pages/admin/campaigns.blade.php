@@ -44,7 +44,7 @@
     <div id="admin-campaigns-results" aria-live="polite">
 
     <p class="dp-meta">
-        Showing {{ $campaigns->firstItem() ?? 0 }}–{{ $campaigns->lastItem() ?? 0 }}
+        Showing {{ $campaigns->firstItem() ?? 0 }}-{{ $campaigns->lastItem() ?? 0 }}
         of {{ number_format($campaigns->total()) }} campaigns
     </p>
 

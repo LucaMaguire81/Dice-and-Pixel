@@ -2,7 +2,7 @@
     "$schema": "https://getcomposer.org/schema.json",
     "name": "lbaw/lbaw2644",
     "type": "project",
-    "description": "Dice & Pixel — crowdfunding platform for independent game creators (LBAW 2026/27, group 2644).",
+    "description": "Dice & Pixel: crowdfunding platform for independent game creators (LBAW 2026/27, group 2644).",
     "keywords": ["laravel", "crowdfunding", "games", "dice-and-pixel"],
     "license": "MIT",
     "require": {

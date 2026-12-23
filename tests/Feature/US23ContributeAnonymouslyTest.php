@@ -15,7 +15,7 @@ use Mockery\MockInterface;
 use Tests\TestCase;
 
 /**
- * US23 — Contribute anonymously (Innovation).
+ * US23: Contribute anonymously (Innovation).
  */
 class US23ContributeAnonymouslyTest extends TestCase
 {

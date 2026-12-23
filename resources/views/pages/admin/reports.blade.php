@@ -42,7 +42,7 @@
     <div id="admin-reports-results" aria-live="polite">
 
     <p class="dp-meta">
-        Showing {{ $reports->firstItem() ?? 0 }}–{{ $reports->lastItem() ?? 0 }}
+        Showing {{ $reports->firstItem() ?? 0 }}-{{ $reports->lastItem() ?? 0 }}
         of {{ number_format($reports->total()) }} reports
     </p>
 

@@ -8,7 +8,7 @@ use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Tests\TestCase;
 
 /**
- * US38 — View participating campaign updates.
+ * US38: View participating campaign updates.
  *
  * An authenticated user can follow every update posted on the campaigns they
  * contributed to, while other users are forbidden.

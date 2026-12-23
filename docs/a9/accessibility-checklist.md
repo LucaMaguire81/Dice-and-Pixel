@@ -25,7 +25,7 @@ Status: ✅ implemented · ⚠️ implemented with a caveat · ❌ not implement
 | 1.4.3 Contrast (minimum) | ✅ | Body text `#211a33` on `#f7f5fb` = 15.40:1; links `#6f42c1` on white = 6.51:1; muted copy `#5c636a` = 6.09:1 on white and 5.63:1 on the soft brand background; white on the accent `#0b7a5b` = 5.32:1. Values that failed in the first review were corrected. |
 | 1.4.4 Resize text | ✅ | Layout uses relative units and `system-ui` fallbacks; content remains usable when the browser is zoomed to 200%. |
 | 1.4.5 Images of text | ✅ | No text is rendered as an image. |
-| 1.4.10 Reflow | ✅ | At 320–375 px the navbar collapses, cards stack and tables scroll inside `.table-responsive` without horizontal page scroll (`overflow-x: clip`). |
+| 1.4.10 Reflow | ✅ | At 320-375 px the navbar collapses, cards stack and tables scroll inside `.table-responsive` without horizontal page scroll (`overflow-x: clip`). |
 | 1.4.11 Non-text contrast | ✅ | Focus outlines and form borders use the primary colour with at least 3:1 against the adjacent background. |
 | 1.4.12 Text spacing | ✅ | No fixed-height text containers; spacing overrides do not clip navigation or cards. |
 | 1.4.13 Content on hover or focus | ⚠️ | Dismissible alerts, dropdowns and modals can be closed with a button or `Esc`; no tooltip carries essential information. |

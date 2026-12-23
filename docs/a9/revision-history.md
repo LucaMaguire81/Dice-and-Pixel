@@ -26,7 +26,7 @@ is written so that it can be pasted into the A9 section of the project wiki.
    US38 was moved to the "Authenticated User" section. All prototype and
    product stories as well as US23 (anonymous contributions) are implemented;
    US47 (Pay Contribution with Stripe) was reclassified as Innovation, and five
-   new innovation stories (US48–US52) were added and distributed across the team
+   new innovation stories (US48-US52) were added and distributed across the team
    (`Pedro Ribeiro`, `Gustavo Pinho`, `Vasco Correia`, `Lucas Tavares`), alongside
    the remaining innovation stories US03/US04 (Google OAuth) and US39
    (collaborative campaigns).
@@ -87,7 +87,7 @@ since the initial A7 submission include:
    `GET /campaigns/{id}/backers` and `GET /users/{id}/campaigns/contributions`.
 4. **Community (M04):** `GET /users/{id}/comments`, `GET /users/{id}/updates`,
    `POST /campaigns/{id}/reports`, `POST /contributions/{id}/visibility`,
-   AJAX JSON (`200`) responses on `R402`–`R405` (with `R402` documented as a
+   AJAX JSON (`200`) responses on `R402`-`R405` (with `R402` documented as a
    toggle), and the notification resources `GET /users/{id}/notifications`,
    `GET /api/users/{id}/notifications`, `POST /notifications/{id}/read` and
    `POST /users/{id}/notifications/read-all`.

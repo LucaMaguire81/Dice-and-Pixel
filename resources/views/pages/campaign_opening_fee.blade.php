@@ -30,7 +30,7 @@
     <div class="dp-stat-grid mb-4">
         <div class="dp-stat">
             <span class="dp-stat-value">{{ number_format($feeAmount, 2) }} EUR</span>
-            <span class="dp-stat-label">Opening fee (5% of goal, 5.00–250.00 EUR)</span>
+            <span class="dp-stat-label">Opening fee (5% of goal, 5.00-250.00 EUR)</span>
         </div>
         <div class="dp-stat">
             <span class="dp-stat-value">{{ number_format((float) $campaign->goal, 2) }} EUR</span>

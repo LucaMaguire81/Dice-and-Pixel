@@ -8,7 +8,7 @@ use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Tests\TestCase;
 
 /**
- * US37 — View comments on own campaigns.
+ * US37: View comments on own campaigns.
  *
  * A campaign creator can read every comment posted on the campaigns they own,
  * optionally filtered by campaign, while other users are forbidden.

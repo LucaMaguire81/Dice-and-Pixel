@@ -24,7 +24,7 @@ Status: ✅ passes · ⚠️ passes with a caveat · ❌ fails (fix planned).
 | 7 | Flexibility and efficiency of use | ✅ | Full-text search, filters, sorting and pagination on `/campaigns`; AJAX filters on the creator contribution feed, backers and notifications; direct links from the profile and campaign pages to the creator feeds. |
 | 8 | Aesthetic and minimalist design | ✅ | Consistent cards and spacing, one accent palette, decorative icons hidden from assistive technology (`aria-hidden`), empty states instead of blank tables. |
 | 9 | Help users recognise, diagnose and recover from errors | ✅ | Inline field errors next to the input, an error summary at the top of the form, friendly 403/404/419/500 pages, and specific messages for suspended accounts, closed campaigns and unavailable Stripe sessions. |
-| 10 | Help and documentation | ✅ | About, Features, FAQ and Contacts pages (US12–US15) plus contextual help in every guided form (US06). |
+| 10 | Help and documentation | ✅ | About, Features, FAQ and Contacts pages (US12-US15) plus contextual help in every guided form (US06). |
 
 ## Task-based checks
 
