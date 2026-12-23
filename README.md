@@ -1,21 +1,26 @@
 # Dice & Pixel
 
-Dice & Pixel is a crowdfunding platform for independent game creators, built for
-**LBAW 2026/27, group 2644**. This repository is the **A9 product artefact**.
+A crowdfunding platform for independent game creators, built with **Laravel 12**
+and **PostgreSQL** for the **LBAW (Web Applications and Databases Lab)** course
+at FEUP (group 2644).
+
+[![CI](https://github.com/LucaMaguire81/Dice-and-Pixel/actions/workflows/ci.yml/badge.svg)](https://github.com/LucaMaguire81/Dice-and-Pixel/actions/workflows/ci.yml)
 
 Creators publish campaigns for video games, board games, RPGs and other tabletop
 projects. Backers can discover campaigns, contribute money or non-monetary
 support, follow their favourite creators, and comment on updates. Administrators
 moderate campaigns and review reports.
 
-- Repository: <https://gitlab.up.pt/lbaw/lbaw2627/lbaw2644>
-- Final release (tag `PA`): <https://gitlab.up.pt/lbaw/lbaw2627/lbaw2644/-/releases/PA>
-- Wiki / project documentation: <https://gitlab.up.pt/lbaw/lbaw2627/lbaw2644.wiki>
+This repository is a personal, cleaned copy of the group's final A9 product
+artefact, published as part of a portfolio. It has a fresh git history and runs
+the full test suite in GitHub Actions.
+
 - API specification: [`a7_openapi.yaml`](a7_openapi.yaml)
-- Revision history (changes to A2 and A7): [`docs/a9/revision-history.md`](docs/a9/revision-history.md)
-- Usability checklist: [`docs/a9/usability-checklist.md`](docs/a9/usability-checklist.md)
-- Accessibility checklist: [`docs/a9/accessibility-checklist.md`](docs/a9/accessibility-checklist.md)
-- Validation reports: [`docs/validation/`](docs/validation/README.md)
+- Documentation: [`docs/`](docs/) (architecture, features, contributions, quality)
+- Group artefacts: [revision history](docs/a9/revision-history.md),
+  [usability](docs/a9/usability-checklist.md) and
+  [accessibility](docs/a9/accessibility-checklist.md) checklists,
+  [validation reports](docs/validation/README.md)
 
 ## Team
 
@@ -25,6 +30,28 @@ moderate campaigns and review reports.
 | Lucas Almeida e Silva Tavares | up202407709@up.pt |
 | Pedro Mestre Ribeiro | up202400103@up.pt |
 | Vasco Cabral Rodrigues Cunha Correia | up202405343@up.pt |
+
+## My role
+
+I am **Lucas Tavares**. Within the group I owned the following user stories,
+from the database and back-end logic to the Blade views and the feature tests:
+
+- **US06 Use Guided Forms** : client, server and database validation with inline guidance.
+- **US11 See Home**, **US12 See About**, **US13 Consult Main Features**,
+  **US14 Consult FAQ**, **US15 Consult Contacts** : the public static pages and
+  the home page discovery blocks.
+- **US27 View My Contributions** and **US28 View Followed Campaigns** : the
+  backer's contribution history and the list of followed campaigns.
+- **US37 View Comments on Own Campaigns** and **US38 View Participating Campaign
+  Updates** : creator-side comment review and the updates feed for backers.
+- **US47 Pay Contribution with Stripe** : the Stripe Checkout integration, the
+  idempotent return handler and the refund path when a campaign no longer
+  accepts contributions.
+- **US51 Admin Analytics Dashboard Charts** : the administration dashboard
+  charts (Chart.js) fed by the platform analytics service.
+
+The user-story table below lists the whole group's responsibilities. See
+[docs/my-contributions.md](docs/my-contributions.md) for the details.
 
 ## Stack
 
@@ -434,6 +461,20 @@ The table lists every user story, its module, priority, responsible team member 
   [`docs/validation/`](docs/validation/README.md); the usability and accessibility
   reviews are in [`docs/a9/`](docs/a9/).
 
+## Attribution
+
+Dice & Pixel was built by group **2644** for the LBAW course at FEUP in
+2026/2027. This repository republishes the group's product artefact with a
+fresh git history; the code, the SQL scripts and the documentation are the
+group's work.
+
+The application bundles third-party libraries served locally:
+[Bootstrap](https://getbootstrap.com/) and
+[Bootstrap Icons](https://icons.getbootstrap.com/) (MIT),
+[Chart.js](https://www.chartjs.org/) (MIT) and
+[pusher-js](https://github.com/pusher/pusher-js) (MIT). The demo campaign media
+under `storage/app/public/demo/` is sample content for the demo dataset.
+
 ## License
 
-MIT
+Released under the MIT License. See [LICENSE](LICENSE).
